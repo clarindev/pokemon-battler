@@ -1,4 +1,4 @@
-package com.clarindev.school.pokedex.pokemon;
+package com.clarindev.school.battler.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 

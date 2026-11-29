@@ -1,25 +1,30 @@
 /*
 Author: C. Clarin
 Created: 2026-09-11
-Last changed: 2026-10-27
+Last changed: 2026-11-26
 */
 
-package com.clarindev.utility.terminal;
+package com.clarindev.school.battler.ui;
 
 import module java.base;
 
-import static java.lang.IO.*;
+import static com.clarindev.school.battler.ui.TerminalPrinter.println;
+import static java.lang.IO.readln;
 
 /**
- * Use this class to get input from a user through a terminal window.
+ * Used to get input from a user through a terminal window.<br>
+ * Enter allowed, default: false, see: {@link #isEnterAllowed()}<br>
+ * Scientific notation allowed, default: false, see: {@link #isScientificNotationAllowed()}<br>
+ * Excessive trailing zeros allowed, default: true, see: {@link #isExcessiveTrailingZerosAllowed()}<br>
+ * Language, default: Swedish, see: {@link #getLanguage()}
  */
 public class TerminalReader {
-    private boolean enterAllowed = false;
-    private boolean scientificNotationAllowed = false;
-    private boolean excessiveTrailingZerosAllowed = true;
-    private Language language = Language.ENGLISH;
-    private String prompt = "> ";
-    private String errorPrefix = "- ";
+    private static boolean enterAllowed = false;
+    private static boolean scientificNotationAllowed = false;
+    private static boolean excessiveTrailingZerosAllowed = true;
+    private static Language language = Language.SWEDISH;
+    private static String prompt = "> ";
+    private static String errorPrefix = "- ";
 
     /**
      * Describes how to handle whitespace when reading a string.
@@ -28,35 +33,8 @@ public class TerminalReader {
         KEEP, NORMALIZE, REMOVE, STRIP
     }
 
-    /**
-     * Equal to: new TerminalReader(false, false, true, Language.ENGLISH)<br>
-     * See: {@link #TerminalReader(boolean, boolean, boolean, Language)}
-     */
-    public TerminalReader() {}
-
-    /**
-     * @param enterAllowed see: {@link #isEnterAllowed()}
-     * @param scientificNotationAllowed see: {@link #isScientificNotationAllowed()}
-     * @param excessiveTrailingZerosAllowed see: {@link #isExcessiveTrailingZerosAllowed()}
-     */
-    public TerminalReader(
-            boolean enterAllowed, boolean scientificNotationAllowed, boolean excessiveTrailingZerosAllowed) {
-        this.enterAllowed = enterAllowed;
-        this.scientificNotationAllowed = scientificNotationAllowed;
-        this.excessiveTrailingZerosAllowed = excessiveTrailingZerosAllowed;
-    }
-
-    /**
-     * @param enterAllowed see: {@link #isEnterAllowed()}
-     * @param scientificNotationAllowed see: {@link #isScientificNotationAllowed()}
-     * @param excessiveTrailingZerosAllowed see: {@link #isExcessiveTrailingZerosAllowed()}
-     * @param language see: {@link #getLanguage()}
-     */
-    public TerminalReader(boolean enterAllowed, boolean scientificNotationAllowed,
-            boolean excessiveTrailingZerosAllowed, Language language) {
-        this(enterAllowed, scientificNotationAllowed, excessiveTrailingZerosAllowed);
-        this.language = language;
-    }
+    // prevent external instantiation
+    private TerminalReader() {}
 
     /**
      * Gets an integer from the user.
@@ -64,7 +42,7 @@ public class TerminalReader {
      * @return the integer entered by the user
      * @throws EnterAllowedException unchecked exception, see: {@link #isEnterAllowed()}
      */
-    public int readInt(String message) {
+    public static int readInt(String message) {
         return readDecimal(message, new BigDecimal(Integer.MIN_VALUE), new BigDecimal(Integer.MAX_VALUE), 0).intValue();
     }
 
@@ -76,7 +54,7 @@ public class TerminalReader {
      * @return the integer entered by the user
      * @throws EnterAllowedException unchecked exception, see: {@link #isEnterAllowed()}
      */
-    public int readInt(String message, int min, int max) {
+    public static int readInt(String message, int min, int max) {
         return readDecimal(message, new BigDecimal(min), new BigDecimal(max), 0).intValue();
     }
 
@@ -86,7 +64,7 @@ public class TerminalReader {
      * @return the integer entered by the user
      * @throws EnterAllowedException unchecked exception, see: {@link #isEnterAllowed()}
      */
-    public BigInteger readInteger(String message) {
+    public static BigInteger readInteger(String message) {
         return new BigInteger(readDecimal(message, null, null, 0).toPlainString());
     }
 
@@ -98,7 +76,7 @@ public class TerminalReader {
      * @return the integer entered by the user
      * @throws EnterAllowedException unchecked exception, see: {@link #isEnterAllowed()}
      */
-    public BigInteger readInteger(String message, BigInteger min, BigInteger max) {
+    public static BigInteger readInteger(String message, BigInteger min, BigInteger max) {
         return new BigInteger(readDecimal(message, (min != null ? new BigDecimal(min.toString()) : null),
             (max != null ? new BigDecimal(max.toString()) : null), 0).toPlainString());
     }
@@ -110,7 +88,7 @@ public class TerminalReader {
      * @return the decimal number entered by the user
      * @throws EnterAllowedException unchecked exception, see: {@link #isEnterAllowed()}
      */
-    public BigDecimal readDecimal(String message, int fractionDigits) {
+    public static BigDecimal readDecimal(String message, int fractionDigits) {
         return readDecimal(message, null, null, fractionDigits);
     }
 
@@ -124,7 +102,7 @@ public class TerminalReader {
      * @return the decimal number entered by the user
      * @throws EnterAllowedException unchecked exception, see: {@link #isEnterAllowed()}
      */
-    public BigDecimal readDecimal(String message, BigDecimal min, BigDecimal max) {
+    public static BigDecimal readDecimal(String message, BigDecimal min, BigDecimal max) {
         return readDecimal(message, min, max, 0);
     }
 
@@ -140,7 +118,7 @@ public class TerminalReader {
      * @return the decimal number entered by the user
      * @throws EnterAllowedException unchecked exception, see: {@link #isEnterAllowed()}
      */
-    private BigDecimal readDecimal(String message, BigDecimal min, BigDecimal max, int fractionDigitsIfNotSet) {
+    private static BigDecimal readDecimal(String message, BigDecimal min, BigDecimal max, int fractionDigitsIfNotSet) {
         int fractionDigits = 0;
         fractionDigits = (min != null ? Math.max(min.scale(), fractionDigits) : fractionDigits);
         fractionDigits = (max != null ? Math.max(max.scale(), fractionDigits) : fractionDigits);
@@ -210,7 +188,7 @@ public class TerminalReader {
      * @param message a prompt message
      * @return the string entered by the user
      */
-    public String readString(String message) {
+    public static String readString(String message) {
         return readString(message, 0, Integer.MAX_VALUE, Whitespace.KEEP);
     }
 
@@ -222,7 +200,7 @@ public class TerminalReader {
      * @return the string entered by the user
      * @throws EnterAllowedException unchecked exception, see: {@link #isEnterAllowed()}
      */
-    public String readString(String message, int minLength, int maxLength) {
+    public static String readString(String message, int minLength, int maxLength) {
         return readString(message, minLength, maxLength, Whitespace.KEEP);
     }
 
@@ -232,7 +210,7 @@ public class TerminalReader {
      * @param message a prompt message
      * @return the string entered by the user after being cleaned up
      */
-    public String readNormalizedString(String message) {
+    public static String readNormalizedString(String message) {
         return readString(message, 0, Integer.MAX_VALUE, Whitespace.NORMALIZE);
     }
 
@@ -245,7 +223,7 @@ public class TerminalReader {
      * @return the string entered by the user after being cleaned up
      * @throws EnterAllowedException unchecked exception, see: {@link #isEnterAllowed()}
      */
-    public String readNormalizedString(String message, int minLength, int maxLength) {
+    public static String readNormalizedString(String message, int minLength, int maxLength) {
         return readString(message, minLength, maxLength, Whitespace.NORMALIZE);
     }
 
@@ -254,7 +232,7 @@ public class TerminalReader {
      * @param message a prompt message
      * @return the string entered by the user after being cleaned up
      */
-    public String readWhitespaceRemovedString(String message) {
+    public static String readWhitespaceRemovedString(String message) {
         return readString(message, 0, Integer.MAX_VALUE, Whitespace.REMOVE);
     }
 
@@ -266,7 +244,7 @@ public class TerminalReader {
      * @return the string entered by the user after being cleaned up
      * @throws EnterAllowedException unchecked exception, see: {@link #isEnterAllowed()}
      */
-    public String readWhitespaceRemovedString(String message, int minLength, int maxLength) {
+    public static String readWhitespaceRemovedString(String message, int minLength, int maxLength) {
         return readString(message, minLength, maxLength, Whitespace.REMOVE);
     }
 
@@ -275,7 +253,7 @@ public class TerminalReader {
      * @param message a prompt message
      * @return the string entered by the user after being cleaned up
      */
-    public String readStrippedString(String message) {
+    public static String readStrippedString(String message) {
         return readString(message, 0, Integer.MAX_VALUE, Whitespace.STRIP);
     }
 
@@ -287,7 +265,7 @@ public class TerminalReader {
      * @return the string entered by the user after being cleaned up
      * @throws EnterAllowedException unchecked exception, see: {@link #isEnterAllowed()}
      */
-    public String readStrippedString(String message, int minLength, int maxLength) {
+    public static String readStrippedString(String message, int minLength, int maxLength) {
         return readString(message, minLength, maxLength, Whitespace.STRIP);
     }
 
@@ -300,7 +278,7 @@ public class TerminalReader {
      * @return the string entered by the user, possibly cleaned up
      * @throws EnterAllowedException unchecked exception, see: {@link #isEnterAllowed()}
      */
-    private String readString(String message, int minLength, int maxLength, Whitespace whitespace) {
+    private static String readString(String message, int minLength, int maxLength, Whitespace whitespace) {
         minLength = Math.max(minLength, 0);
         maxLength = Math.max(maxLength, 0);
         if (minLength > maxLength) {
@@ -340,7 +318,7 @@ public class TerminalReader {
      * Wait for the user to press 'Enter' before continuing execution.
      * @param message a prompt message
      */
-    public void waitForEnter(String message) {
+    public static void waitForEnter(String message) {
         readString(message);
     }
 
@@ -349,7 +327,7 @@ public class TerminalReader {
      * @param question the question to ask
      * @return true if the user answered yes, false if the user answered no
      */
-    public boolean askYesNoQuestion(String question) {
+    public static boolean askYesNoQuestion(String question) {
         Boolean answer = null;
         while (answer == null) {
             String input = readStrippedString(question).toLowerCase(Locale.ROOT);
@@ -363,13 +341,11 @@ public class TerminalReader {
 
     /**
      * Prints an error message. This method is public to make it easy to print an error message that looks like the ones
-     * created internally. A typical use case of this is when a value was found not valid during external validation. Use
-     * "\n" for newlines.
+     * created internally. A typical use case of this is when a value was found not valid during external validation.
      * @param message the error message to print
      */
-    public void printErrorMessage(String message) {
-        println(errorPrefix + (message != null ?
-            message.replaceAll("\n", System.lineSeparator() + " ".repeat(errorPrefix.length())) : "<null>"));
+    public static void printErrorMessage(String message) {
+        println(errorPrefix + (message != null ? message.replaceAll("\n", "\n" + " ".repeat(errorPrefix.length())) : "<null>"));
     }
 
     /**
@@ -377,7 +353,7 @@ public class TerminalReader {
      * when the user has been asked to enter a number, or asked to enter a string whose length must be greater than 0.
      * @return true if it is allowed, false otherwise
      */
-    public boolean isEnterAllowed() {
+    public static boolean isEnterAllowed() {
         return enterAllowed;
     }
 
@@ -387,15 +363,15 @@ public class TerminalReader {
      * than 0.
      * @param enterAllowed true if it should be allowed, false otherwise
      */
-    public void setEnterAllowed(boolean enterAllowed) {
-        this.enterAllowed = enterAllowed;
+    public static void setEnterAllowed(boolean enterAllowed) {
+        TerminalReader.enterAllowed = enterAllowed;
     }
 
     /**
      * Returns whether entering a number using scientific notation is allowed.
      * @return true if it is allowed, false otherwise
      */
-    public boolean isScientificNotationAllowed() {
+    public static boolean isScientificNotationAllowed() {
         return scientificNotationAllowed;
     }
 
@@ -403,8 +379,8 @@ public class TerminalReader {
      * Sets whether entering a number using scientific notation should be allowed.
      * @param scientificNotationAllowed true if it should be allowed, false otherwise
      */
-    public void setScientificNotationAllowed(boolean scientificNotationAllowed) {
-        this.scientificNotationAllowed = scientificNotationAllowed;
+    public static void setScientificNotationAllowed(boolean scientificNotationAllowed) {
+        TerminalReader.scientificNotationAllowed = scientificNotationAllowed;
     }
 
     /**
@@ -412,7 +388,7 @@ public class TerminalReader {
      * (and truncated). This setting is only relevant when the user has been asked to enter a decimal number.
      * @return true if they are allowed, false otherwise
      */
-    public boolean isExcessiveTrailingZerosAllowed() {
+    public static boolean isExcessiveTrailingZerosAllowed() {
         return excessiveTrailingZerosAllowed;
     }
 
@@ -421,50 +397,50 @@ public class TerminalReader {
      * (and truncated). This setting is only relevant when the user has been asked to enter a decimal number.
      * @param excessiveTrailingZerosAllowed true if they should be allowed, false otherwise
      */
-    public void setExcessiveTrailingZerosAllowed(boolean excessiveTrailingZerosAllowed) {
-        this.excessiveTrailingZerosAllowed = excessiveTrailingZerosAllowed;
+    public static void setExcessiveTrailingZerosAllowed(boolean excessiveTrailingZerosAllowed) {
+        TerminalReader.excessiveTrailingZerosAllowed = excessiveTrailingZerosAllowed;
     }
 
     /**
      * @return the current language used
      */
-    public Language getLanguage() {
+    public static Language getLanguage() {
         return language;
     }
 
     /**
      * @param language the language to use
      */
-    public void setLanguage(Language language) {
-        this.language = language;
+    public static void setLanguage(Language language) {
+        TerminalReader.language = language;
     }
 
     /**
      * @return the string used as the prompt
      */
-    public String getPrompt() {
+    public static String getPrompt() {
         return prompt;
     }
 
     /**
      * @param prompt the string to use as the prompt
      */
-    public void setPrompt(String prompt) {
-        this.prompt = prompt;
+    public static void setPrompt(String prompt) {
+        TerminalReader.prompt = prompt;
     }
 
     /**
      * @return the string that is printed before an error message
      */
-    public String getErrorPrefix() {
+    public static String getErrorPrefix() {
         return errorPrefix;
     }
 
     /**
      * @param errorPrefix the string to print before an error message
      */
-    public void setErrorPrefix(String errorPrefix) {
-        this.errorPrefix = errorPrefix;
+    public static void setErrorPrefix(String errorPrefix) {
+        TerminalReader.errorPrefix = errorPrefix;
     }
 
     /**
@@ -472,7 +448,7 @@ public class TerminalReader {
      * @param language a language
      * @return the decimal separator
      */
-    public char getDecimalSeparator(Language language) {
+    public static char getDecimalSeparator(Language language) {
         return language.decimalSeparator;
     }
 

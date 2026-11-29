@@ -12,10 +12,9 @@ target/
 *.iws
 
 # Pokémon Battler
-last-collection
-collections/
+data/
 dependency-reduced-pom.xml
-# remove later
+# TODO: remove later
 README.md
 .github/workflows/javadoc.yml
 # ---

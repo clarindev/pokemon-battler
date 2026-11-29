@@ -1,4 +1,4 @@
-package com.clarindev.school.pokedex.pokemon;
+package com.clarindev.school.battler.model;
 
 import java.util.Arrays;
 import java.util.Comparator;

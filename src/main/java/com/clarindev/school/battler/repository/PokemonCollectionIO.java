@@ -1,7 +1,7 @@
-package com.clarindev.school.pokedex.io;
+package com.clarindev.school.battler.repository;
 
-import com.clarindev.school.pokedex.pokemon.InvalidPokemonDataException;
-import com.clarindev.school.pokedex.pokemon.Pokemon;
+import com.clarindev.school.battler.model.InvalidPokemonDataException;
+import com.clarindev.school.battler.model.Pokemon;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -17,6 +17,7 @@ import java.util.List;
 public class PokemonCollectionIO {
     private static final ObjectMapper MAPPER = JsonMapper.builder().enable(SerializationFeature.INDENT_OUTPUT).build();
 
+    // prevent external instantiation
     private PokemonCollectionIO() {}
 
     /**

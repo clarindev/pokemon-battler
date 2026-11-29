@@ -1,21 +1,28 @@
 /*
 Author: C. Clarin
 Created: 2026-10-20
-Last changed: 2026-10-22
+Last changed: 2026-11-26
 */
 
-package com.clarindev.utility.terminal;
+package com.clarindev.school.battler.ui;
 
-import module java.base;
+import java.util.List;
+import java.util.function.Function;
+import java.util.function.Predicate;
 
-import static com.clarindev.utility.terminal.TerminalReader.Whitespace;
-import static java.lang.IO.println;
+import static com.clarindev.school.battler.ui.TerminalPrinter.println;
+import static com.clarindev.school.battler.ui.TerminalReader.Whitespace;
+import static com.clarindev.school.battler.ui.TerminalReader.printErrorMessage;
+import static com.clarindev.school.battler.ui.TerminalReader.readNormalizedString;
+import static com.clarindev.school.battler.ui.TerminalReader.readString;
+import static com.clarindev.school.battler.ui.TerminalReader.readStrippedString;
+import static com.clarindev.school.battler.ui.TerminalReader.readWhitespaceRemovedString;
 
 /**
- * Holds methods that are intended to be used in an application that communicates with a user through a terminal.
+ * Holds methods intended to be helpful when communicating with a user through the terminal.
  */
 public class TerminalUiHelper {
-    // prevent instantiation
+    // prevent external instantiation
     private TerminalUiHelper() {}
 
     /**
@@ -25,24 +32,23 @@ public class TerminalUiHelper {
      * @param maxLength the maximum length of the string
      * @param whitespace describes how to handle whitespace in the entered string
      * @param predicate the predicate used when checking for uniqueness
-     * @param reader the TerminalReader to use
      * @param notUnique a message displayed to the user when a string is not unique
      * @return a unique string
      */
     public static String getUniqueString(String message, int minLength, int maxLength, Whitespace whitespace,
-            Predicate<String> predicate, TerminalReader reader, String notUnique) {
+                                         Predicate<String> predicate, String notUnique) {
         String uniqueString = null;
         while (uniqueString == null) {
             String input = switch (whitespace) {
-                case KEEP      -> reader.readString(message, minLength, maxLength);
-                case NORMALIZE -> reader.readNormalizedString(message, minLength, maxLength);
-                case REMOVE    -> reader.readWhitespaceRemovedString(message, minLength, maxLength);
-                case STRIP     -> reader.readStrippedString(message, minLength, maxLength);
+                case KEEP      -> readString(message, minLength, maxLength);
+                case NORMALIZE -> readNormalizedString(message, minLength, maxLength);
+                case REMOVE    -> readWhitespaceRemovedString(message, minLength, maxLength);
+                case STRIP     -> readStrippedString(message, minLength, maxLength);
             };
             if (!predicate.test(input)) {
                 uniqueString = input;
             } else {
-                reader.printErrorMessage(notUnique + "\n'" + input + "'");
+                printErrorMessage(notUnique + "\n'" + input + "'");
             }
         }
         return uniqueString;

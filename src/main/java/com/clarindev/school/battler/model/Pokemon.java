@@ -1,14 +1,21 @@
-package com.clarindev.school.pokedex.pokemon;
+package com.clarindev.school.battler.model;
 
-import com.clarindev.school.pokedex.Pokedex;
+import com.clarindev.school.battler.Battler;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.*;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.Set;
+import java.util.StringJoiner;
 
-import static java.lang.IO.println;
+import static com.clarindev.school.battler.Battler.SWE_COLLATOR;
+import static com.clarindev.school.battler.ui.TerminalPrinter.println;
 
 /**
  * Represents a Pokémon. Use the constants of this class as an aid to ensure valid data is passed to it.
@@ -16,9 +23,9 @@ import static java.lang.IO.println;
 @SuppressWarnings({"StringConcatenationInLoop", "SizeReplaceableByIsEmpty"})
 public class Pokemon {
     /** The minimum length the name of a Pokémon can have */
-    public static final int NAME_MIN_LENGTH = 1;
+    public static final int NAME_MIN_LENGTH = Battler.NAME_MIN_LENGTH;
     /** The maximum length the name of a Pokémon can have */
-    public static final int NAME_MAX_LENGTH = 25;
+    public static final int NAME_MAX_LENGTH = Battler.NAME_MAX_LENGTH;
     /** The minimum HP a Pokémon should be allowed to have. */
     public static final int HP_MIN = 0;
     /** The maximum HP a Pokémon should be allowed to have. */
@@ -208,7 +215,7 @@ public class Pokemon {
      */
     public List<Attack> getAttacks() {
         return attacks.stream()
-            .sorted(Comparator.comparing(Attack::name, Pokedex.SWE_COLLATOR).thenComparing(Attack::type))
+            .sorted(Comparator.comparing(Attack::name, SWE_COLLATOR).thenComparing(Attack::type))
             .toList();
     }
 

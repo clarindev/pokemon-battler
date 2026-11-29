@@ -1,4 +1,4 @@
-package com.clarindev.school.pokedex.pokemon;
+package com.clarindev.school.battler.service;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -9,7 +9,7 @@ import java.util.stream.IntStream;
  * Creates random responses from a Pokémon during its lifecycle.
  */
 public class PokemonResponseCreator {
-    // prevent instantiation
+    // prevent external instantiation
     private PokemonResponseCreator() {}
 
     private static final List<String> CREATED = List.of(

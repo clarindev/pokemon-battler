@@ -1,4 +1,4 @@
-package com.clarindev.school.pokedex.pokemon;
+package com.clarindev.school.battler.model;
 
 /**
  * Thrown when a Pokémon domain object has received invalid data.
