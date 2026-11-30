@@ -1,7 +1,5 @@
 package com.clarindev.school.battler.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-
 import java.util.Locale;
 import java.util.Objects;
 import java.util.StringJoiner;
@@ -14,7 +12,7 @@ import java.util.StringJoiner;
  * @param baseDamage the base damage of the attack
  * @param accuracy the accuracy of the attack
  */
-public record Attack (String name, Type type, int baseDamage, int accuracy) {
+public record Attack(String name, Type type, int baseDamage, int accuracy) implements BattleAction {
     /** The minimum length the name of an Attack can have */
     public static final int NAME_MIN_LENGTH = Pokemon.NAME_MIN_LENGTH;
     /** The maximum length the name of an Attack can have */
@@ -71,11 +69,16 @@ public record Attack (String name, Type type, int baseDamage, int accuracy) {
      * The description contains the attack's name, type and stats. Note: the stats are preceded by a line separator, "\n".
      * @return a description of the attack
      */
-    @JsonIgnore
-    public String getDescription() {
+    @Override
+    public String description() {
         return name + ", Typ: " + type + "\n" +
             "Basskada: " + "%%%dd".formatted(String.valueOf(BASE_DAMAGE_MAX).length()).formatted(baseDamage) + " HP  •  " +
             "Träffsäkerhet: " + "%%%dd".formatted(String.valueOf(ACCURACY_MAX).length()).formatted(accuracy) + " %";
+    }
+
+    @Override
+    public void performAction(Pokemon user, Pokemon opponent) {
+        //TODO
     }
 
     /**

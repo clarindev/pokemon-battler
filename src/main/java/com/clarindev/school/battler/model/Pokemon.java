@@ -39,7 +39,7 @@ public class Pokemon {
     private Type type;
     private int currentHp;
     private int maxHp;
-    private final Set<Attack> attacks = new HashSet<>(ATTACKS_MAX_AMOUNT);
+    private final Set<BattleAction> actions = new HashSet<>();
 
     /**
      * @param name the Pokémon's name
@@ -100,7 +100,7 @@ public class Pokemon {
         this.type = type;
         this.currentHp = currentHp;
         this.maxHp = maxHp;
-        this.attacks.addAll(Objects.requireNonNull(uniqueAttacks));
+        this.actions.addAll(Objects.requireNonNull(uniqueAttacks));
     }
 
     /**
@@ -154,7 +154,7 @@ public class Pokemon {
     /**
      * @param hp the HP with which to increase the Pokémon's current HP, should not be negative
      */
-    public void recover(int hp) {
+    public void heal(int hp) {
         currentHp = Math.min(currentHp + (Math.max(hp, 0)), HP_MAX);
     }
 
@@ -188,43 +188,59 @@ public class Pokemon {
     }
 
     /**
-     * Adds, or updates an attack already held by the Pokémon, if possible.
-     * @param attack the attack to add or update
+     * Adds, or replaces a BattleAction object held, if possible.
+     * @param action the BattleAction object to add, or replace with one held
      */
-    public void addOrUpdateAttack(Attack attack) {
-        if (attack != null) {
-            boolean wasInSet = attacks.remove(attack);
-            if (wasInSet || attacks.size() < ATTACKS_MAX_AMOUNT) {
-                attacks.add(attack);
+    public void addOrReplaceBattleAction(BattleAction action) {
+        if (action != null) {
+            actions.remove(action);  // if replacing, then we must remove the object that is equal to 'action' first
+            actions.add(action);
+            if (action instanceof Attack && getBattleActions(Attack.class).size() > ATTACKS_MAX_AMOUNT) {
+                actions.remove(action);
             }
         }
     }
 
     /**
-     * Removes an attack held by the Pokémon, if possible.
-     * @param attack the attack to remove
+     * Removes a BattleAction object held, if possible.
+     * @param action the BattleAction object to remove
      */
-    public void removeAttack(Attack attack) {
-        if (attack != null && attacks.size() > ATTACKS_MIN_AMOUNT) {
-            attacks.remove(attack);
+    public void removeBattleAction(BattleAction action) {
+        if (action != null &&
+                !(action instanceof Attack && getBattleActions(Attack.class).size() == ATTACKS_MIN_AMOUNT)) {
+            actions.remove(action);
         }
     }
 
     /**
-     * @return an unmodifiable list holding the attacks held by the Pokémon
+     * @return an unmodifiable list of all BattleAction objects, sorted by description
      */
-    public List<Attack> getAttacks() {
-        return attacks.stream()
-            .sorted(Comparator.comparing(Attack::name, SWE_COLLATOR).thenComparing(Attack::type))
+    @JsonIgnore
+    public List<BattleAction> getBattleActions() {
+        return getBattleActions(BattleAction.class);
+    }
+
+    /**
+     * @param type the type of BattleAction to put in the list to return
+     * @return an unmodifiable list of BattleAction objects of the specified type, sorted by description
+     */
+    @JsonIgnore
+    public <T extends BattleAction> List<T> getBattleActions(Class<T> type) {
+        if (type == null) {
+            throw new IllegalArgumentException();
+        }
+        return actions.stream()
+            .filter(type::isInstance)
+            .map(type::cast)
+            .sorted(Comparator.comparing(T::description, SWE_COLLATOR))
             .toList();
     }
 
     /**
-     * @return the number of attacks held by the Pokémon
+     * @return an unmodifiable list containing the attacks held by the Pokémon, sorted by desctiption
      */
-    @JsonIgnore
-    public int getNumberOfAttacks() {
-        return attacks.size();
+    public List<Attack> getAttacks() {
+        return getBattleActions(Attack.class);
     }
 
     /**
@@ -243,7 +259,7 @@ public class Pokemon {
             "| HP:   " + hp   + " ".repeat(minSpaceNeeded - hp.length())              + end +
             "|    "           + "•".repeat(width - 10)                        + "   " + end +
             "| Attacker: "    + " ".repeat(minSpaceNeeded - 4)                        + end ;
-        for (Attack attack : getAttacks()) {
+        for (Attack attack : getBattleActions(Attack.class)) {
             String damageAndAccuracy =  /* on one line */
                 "Skada: " + " ".repeat(3 - String.valueOf(attack.baseDamage()).length()) + attack.baseDamage() + " HP  •  " +
                 "Träff: " + " ".repeat(3 - String.valueOf(attack.accuracy()).length())   + attack.accuracy()   + " %";
@@ -263,7 +279,7 @@ public class Pokemon {
     @Override
     public String toString() {
         StringJoiner attacks = new StringJoiner(", ");
-        for (Attack attack : getAttacks()) {
+        for (Attack attack : getBattleActions(Attack.class)) {
             attacks.add("[" + attack.name() + ", Typ: " + attack.type() + "]");
         }
         return "Namn: " + name + ", Typ: " + type + ", HP: " + currentHp + " / " + maxHp + ", Attacker: " + attacks;

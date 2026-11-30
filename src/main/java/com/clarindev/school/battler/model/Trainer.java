@@ -19,7 +19,7 @@ import static com.clarindev.school.battler.ui.TerminalPrinter.printlnStyled;
  * @param lastSessionPath the path to the file that contains the Pokémon collection used when the application closed down
  * @param collectionsPath the path to the directory used for storing Pokémon collection files
  */
-public record Trainer (String name, PokemonCollection pokemonCollection, Path lastSessionPath, Path collectionsPath) {
+public record Trainer(String name, PokemonCollection pokemonCollection, Path lastSessionPath, Path collectionsPath) {
     public Trainer {
         if (name == null || name.isBlank() ||
                 pokemonCollection == null || lastSessionPath == null || collectionsPath == null) {
@@ -28,7 +28,7 @@ public record Trainer (String name, PokemonCollection pokemonCollection, Path la
         }
 
         if (!pokemonCollection.loadPokemonCollection(lastSessionPath)) {
-            pokemonCollection.loadDefaultPokemonCollection();
+            pokemonCollection.loadDefaultPokemonCollection(false);
         }
         if (!Files.isDirectory(collectionsPath)) {
             try {

@@ -104,6 +104,7 @@ public class PokemonCollection {
         println("• Nuvarande typ: " + previousType);
         Type newType = selectType();
         if (previousType != newType) {
+            println();
             pokemon.setType(newType);
             printPokemonMessage(pokemon, PokemonResponseCreator.getEditedResponse());
         }
@@ -161,7 +162,7 @@ public class PokemonCollection {
      */
     public void addAttack(Pokemon pokemon) {
         pause();
-        List<Attack> attacks = pokemon.getAttacks();
+        List<Attack> attacks = pokemon.getBattleActions(Attack.class);
         if (attacks.size() == ATTACKS_MAX_AMOUNT) {
             println();
             println(PRINT_PREFIX + "'" + pokemon.getName() + "' har max antal tillåtna attacker");
@@ -170,10 +171,10 @@ public class PokemonCollection {
         Attack attack = createAttack(attacks);
         if (!attacks.contains(attack)) {
             pause();
-            println("• " + attack.getDescription().replace("\n", "\n  "));
+            println("• " + attack.description().replace("\n", "\n  "));
             pause();
             if (askYesNoQuestion("Lägg till attack? (j/n)")) {
-                pokemon.addOrUpdateAttack(attack);
+                pokemon.addOrReplaceBattleAction(attack);
             }
         } else {
             pause();
@@ -188,7 +189,7 @@ public class PokemonCollection {
      */
     public void removeAttack(Pokemon pokemon) {
         pause();
-        List<Attack> attacks = pokemon.getAttacks();
+        List<Attack> attacks = pokemon.getBattleActions(Attack.class);
         if (attacks.size() == ATTACKS_MIN_AMOUNT) {
             println();
             println(PRINT_PREFIX + "'" + pokemon.getName() + "' har lägst antal tillåtna attacker");
@@ -197,7 +198,7 @@ public class PokemonCollection {
         int selected = readInt("Attack att ta bort", 1, attacks.size()) - 1;
         pause();
         if (askYesNoQuestion("Ta bort '" + attacks.get(selected).name() + "'? (j/n)")) {
-            pokemon.removeAttack(attacks.get(selected));
+            pokemon.removeBattleAction(attacks.get(selected));
         }
     }
 
@@ -207,7 +208,7 @@ public class PokemonCollection {
      */
     public void editAttack(Pokemon pokemon) {
         pause();
-        List<Attack> attacks = pokemon.getAttacks();
+        List<Attack> attacks = pokemon.getBattleActions(Attack.class);
         if (attacks.isEmpty()) {
             println();
             println(PRINT_PREFIX + "det finns ingen attack att redigera");
@@ -235,7 +236,7 @@ public class PokemonCollection {
         } catch (EnterAllowedException e) {
             // current value will be used
         }
-        pokemon.addOrUpdateAttack(attack.withStats(baseDamage, accuracy));
+        pokemon.addOrReplaceBattleAction(attack.withStats(baseDamage, accuracy));
     }
 
     /**
@@ -311,16 +312,20 @@ public class PokemonCollection {
 
     /**
      * Loads the default Pokémon collection.
+     * @param confirm true if the user should be asked to confirm before loading, false otherwise
      */
-    public void loadDefaultPokemonCollection() {
-        pause();
-        if (askYesNoQuestion("Ladda standardsamlingen? (j/n)")) {
-            POKEMON_COLLECTION.clear();
-            POKEMON_COLLECTION.addAll(getDefaultPokemon());
-            println();
+    public void loadDefaultPokemonCollection(boolean confirm) {
+        if (confirm) {
             pause();
-            println(PRINT_PREFIX + "standardsamlingen laddad");
+            if (!askYesNoQuestion("Ladda standardsamlingen? (j/n)")) {
+                return;
+            }
         }
+        POKEMON_COLLECTION.clear();
+        POKEMON_COLLECTION.addAll(getDefaultPokemon());
+        println();
+        pause();
+        println(PRINT_PREFIX + "standardsamlingen laddad");
     }
 
     /**

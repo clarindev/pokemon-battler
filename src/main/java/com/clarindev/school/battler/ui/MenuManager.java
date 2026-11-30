@@ -150,7 +150,7 @@ public class MenuManager {
                  - %s -
                    • Attacker\
                 """.formatted(pokemon.getName()));
-            printListNumbered(pokemon.getAttacks(), Attack::getDescription, 3);
+            printListNumbered(pokemon.getBattleActions(Attack.class), Attack::description, 3);
             println("""
                 1. Lägg till
                 2. Ta bort
@@ -307,7 +307,7 @@ public class MenuManager {
      * Handles that the user selected to load the default Pokémon collection.
      */
     private void loadDefaultPokemonCollection() {
-        collection.loadDefaultPokemonCollection();
+        collection.loadDefaultPokemonCollection(true);
     }
 
     /**
