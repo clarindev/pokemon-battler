@@ -1,7 +1,7 @@
 /*
 Author: C. Clarin
 Created: 2026-11-26
-Last changed: 2026-11-26
+Last changed: 2026-11-30
 */
 
 package com.clarindev.school.battler.ui;
@@ -14,11 +14,11 @@ public class TerminalPrinter {
     private TerminalPrinter() {}
 
     /**
-     * Prints a text and then moves the cursor to the next line.
-     * @param text the text to print
+     * Prints the string representation of an object and then moves the cursor to the next line.
+     * @param object the object to print
      */
-    public static void println(String text) {
-        printStyled(text + System.lineSeparator(), Color.DEFAULT, false, false);
+    public static void println(Object object) {
+        printStyled(object + System.lineSeparator(), Color.DEFAULT, false, false);
     }
 
     /**
@@ -29,36 +29,36 @@ public class TerminalPrinter {
     }
 
     /**
-     * Prints a text.
-     * @param text the text to print
+     * Prints the string representation of an object.
+     * @param object the object to print
      */
-    public static void print(String text) {
-        printStyled(text, Color.DEFAULT, false, false);
+    public static void print(Object object) {
+        printStyled(object, Color.DEFAULT, false, false);
     }
 
     /**
-     * Prints a styled text and then moves the cursor to the next line.
-     * @param text the text to print
+     * Prints the string representation of an object with styling and then moves the cursor to the next line.
+     * @param object the object to print
      * @param color the text color
      * @param bold true if the text should be bold, false otherwise
      * @param italic true if the text should be italicized, false otherwise
      */
-    public static void printlnStyled(String text, Color color, boolean bold, boolean italic) {
-        printStyled(text + System.lineSeparator(), color, bold, italic);
+    public static void printlnStyled(Object object, Color color, boolean bold, boolean italic) {
+        printStyled(object + System.lineSeparator(), color, bold, italic);
     }
 
     /**
-     * Prints a styled text.
-     * @param text the text to print
+     * Prints the string representation of an object and then moves the cursor to the next line.
+     * @param object the object to print
      * @param color the text color
      * @param bold true if the text should be bold, false otherwise
      * @param italic true if the text should be italicized, false otherwise
      */
-    public static void printStyled(String text, Color color, boolean bold, boolean italic) {
-        text = (text != null ? text.replaceAll("\n", System.lineSeparator()) : text);
+    public static void printStyled(Object object, Color color, boolean bold, boolean italic) {
+        object = (object != null ? object.toString().replaceAll("\n", System.lineSeparator()) : object);
         color = (color != null ? color : Color.DEFAULT);
         String style = "\33[" + (bold ? "1;" : "") + (italic ? "3;" : "") + color.code + "m";
-        IO.print(style + text + "\33[m");
+        IO.print(style + object + "\33[m");
     }
 
     /**
