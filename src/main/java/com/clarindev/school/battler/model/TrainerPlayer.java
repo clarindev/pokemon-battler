@@ -3,16 +3,15 @@ package com.clarindev.school.battler.model;
 /**
  * Represents a Pokémon that is involved in a battle.
  */
-public class BattlePokemon {
-    public Pokemon pokemon;
-    public Trainer trainer;
+public class HumanPlayer extends Player {
+    public final Trainer trainer;
 
     /**
      * @param pokemon
      * @param trainer
      */
-    public BattlePokemon(Pokemon pokemon, Trainer trainer) {
-        this.pokemon = pokemon;
+    public HumanPlayer(Pokemon pokemon, Trainer trainer) {
+        super(pokemon);
         this.trainer = trainer;
     }
 }
