@@ -1,6 +1,6 @@
 package com.clarindev.school.battler.ui;
 
-import com.clarindev.school.battler.model.Attack;
+import com.clarindev.school.battler.model.action.Attack;
 import com.clarindev.school.battler.model.Pokemon;
 import com.clarindev.school.battler.model.Trainer;
 import com.clarindev.school.battler.repository.PokemonCollectionIO;

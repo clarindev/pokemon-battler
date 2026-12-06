@@ -1,7 +1,7 @@
 package com.clarindev.school.battler.service;
 
 import com.clarindev.school.battler.Battler;
-import com.clarindev.school.battler.model.Attack;
+import com.clarindev.school.battler.model.action.Attack;
 import com.clarindev.school.battler.model.InvalidPokemonDataException;
 import com.clarindev.school.battler.model.Pokemon;
 import com.clarindev.school.battler.model.Type;
@@ -14,10 +14,10 @@ import java.util.Comparator;
 import java.util.List;
 
 import static com.clarindev.school.battler.Battler.SWE_COLLATOR;
-import static com.clarindev.school.battler.model.Attack.ACCURACY_MAX;
-import static com.clarindev.school.battler.model.Attack.ACCURACY_MIN;
-import static com.clarindev.school.battler.model.Attack.BASE_DAMAGE_MAX;
-import static com.clarindev.school.battler.model.Attack.BASE_DAMAGE_MIN;
+import static com.clarindev.school.battler.model.action.Attack.ACCURACY_MAX;
+import static com.clarindev.school.battler.model.action.Attack.ACCURACY_MIN;
+import static com.clarindev.school.battler.model.action.Attack.BASE_DAMAGE_MAX;
+import static com.clarindev.school.battler.model.action.Attack.BASE_DAMAGE_MIN;
 import static com.clarindev.school.battler.model.Pokemon.ATTACKS_MAX_AMOUNT;
 import static com.clarindev.school.battler.model.Pokemon.ATTACKS_MIN_AMOUNT;
 import static com.clarindev.school.battler.model.Pokemon.HP_MAX;
@@ -162,7 +162,7 @@ public class PokemonCollection {
      */
     public void addAttack(Pokemon pokemon) {
         pause();
-        List<Attack> attacks = pokemon.getBattleActions(Attack.class);
+        List<Attack> attacks = pokemon.getAttacks();
         if (attacks.size() == ATTACKS_MAX_AMOUNT) {
             println();
             println(PRINT_PREFIX + "'" + pokemon.getName() + "' har max antal tillåtna attacker");
@@ -189,7 +189,7 @@ public class PokemonCollection {
      */
     public void removeAttack(Pokemon pokemon) {
         pause();
-        List<Attack> attacks = pokemon.getBattleActions(Attack.class);
+        List<Attack> attacks = pokemon.getAttacks();
         if (attacks.size() == ATTACKS_MIN_AMOUNT) {
             println();
             println(PRINT_PREFIX + "'" + pokemon.getName() + "' har lägst antal tillåtna attacker");
@@ -208,7 +208,7 @@ public class PokemonCollection {
      */
     public void editAttack(Pokemon pokemon) {
         pause();
-        List<Attack> attacks = pokemon.getBattleActions(Attack.class);
+        List<Attack> attacks = pokemon.getAttacks();
         if (attacks.isEmpty()) {
             println();
             println(PRINT_PREFIX + "det finns ingen attack att redigera");

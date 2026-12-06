@@ -1,6 +1,6 @@
 package com.clarindev.school.battler.service;
 
-import com.clarindev.school.battler.model.Attack;
+import com.clarindev.school.battler.model.action.Attack;
 import com.clarindev.school.battler.model.Pokemon;
 import com.clarindev.school.battler.model.Type;
 

@@ -1,6 +1,8 @@
 package com.clarindev.school.battler.model;
 
 import com.clarindev.school.battler.Battler;
+import com.clarindev.school.battler.model.action.Attack;
+import com.clarindev.school.battler.model.action.BattleAction;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -86,7 +88,7 @@ public class Pokemon {
             List<Attack> nonNullAttacks = attacks.stream().filter(Objects::nonNull).toList();
             uniqueAttacks = new HashSet<>(nonNullAttacks);
             if (uniqueAttacks.size() < nonNullAttacks.size()) {
-                errors.add("'attacks': an Attack should not be equal to another Attack");
+                errors.add("'attacks': an attack should not be equal to another attack");
             }
             else if (uniqueAttacks.size() < ATTACKS_MIN_AMOUNT || uniqueAttacks.size() > ATTACKS_MAX_AMOUNT) {
                 errors.add("number of attacks must be between " + ATTACKS_MIN_AMOUNT + " and " + ATTACKS_MAX_AMOUNT +
@@ -195,7 +197,7 @@ public class Pokemon {
         if (action != null) {
             actions.remove(action);  // if replacing, then we must remove the object that is equal to 'action' first
             actions.add(action);
-            if (action instanceof Attack && getBattleActions(Attack.class).size() > ATTACKS_MAX_AMOUNT) {
+            if (action instanceof Attack && getAttacks().size() > ATTACKS_MAX_AMOUNT) {
                 actions.remove(action);
             }
         }
@@ -207,7 +209,7 @@ public class Pokemon {
      */
     public void removeBattleAction(BattleAction action) {
         if (action != null &&
-                !(action instanceof Attack && getBattleActions(Attack.class).size() == ATTACKS_MIN_AMOUNT)) {
+                !(action instanceof Attack && getAttacks().size() == ATTACKS_MIN_AMOUNT)) {
             actions.remove(action);
         }
     }
@@ -259,7 +261,7 @@ public class Pokemon {
             "| HP:   " + hp   + " ".repeat(minSpaceNeeded - hp.length())              + end +
             "|    "           + "•".repeat(width - 10)                        + "   " + end +
             "| Attacker: "    + " ".repeat(minSpaceNeeded - 4)                        + end ;
-        for (Attack attack : getBattleActions(Attack.class)) {
+        for (Attack attack : getAttacks()) {
             String damageAndAccuracy =  /* on one line */
                 "Skada: " + " ".repeat(3 - String.valueOf(attack.baseDamage()).length()) + attack.baseDamage() + " HP  •  " +
                 "Träff: " + " ".repeat(3 - String.valueOf(attack.accuracy()).length())   + attack.accuracy()   + " %";
@@ -279,7 +281,7 @@ public class Pokemon {
     @Override
     public String toString() {
         StringJoiner attacks = new StringJoiner(", ");
-        for (Attack attack : getBattleActions(Attack.class)) {
+        for (Attack attack : getAttacks()) {
             attacks.add("[" + attack.name() + ", Typ: " + attack.type() + "]");
         }
         return "Namn: " + name + ", Typ: " + type + ", HP: " + currentHp + " / " + maxHp + ", Attacker: " + attacks;
