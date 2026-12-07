@@ -48,6 +48,14 @@ public final class Potion implements BattleAction {
     }
 
     /**
+     * @return a string representation of the potion
+     */
+    @Override
+    public String toString() {
+        return "Läkande dryck, " + strength.hp + " HP";
+    }
+
+    /**
      * The different strengths a potion can have.
      */
     public enum Strength {

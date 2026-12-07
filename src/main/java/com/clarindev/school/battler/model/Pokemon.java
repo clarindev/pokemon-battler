@@ -3,6 +3,7 @@ package com.clarindev.school.battler.model;
 import com.clarindev.school.battler.Battler;
 import com.clarindev.school.battler.model.action.Attack;
 import com.clarindev.school.battler.model.action.BattleAction;
+import com.clarindev.school.battler.model.action.Potion;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -215,7 +216,7 @@ public class Pokemon {
     }
 
     /**
-     * @return an unmodifiable list of all BattleAction objects, sorted by description
+     * @return an unmodifiable list of all BattleAction objects
      */
     @JsonIgnore
     public List<BattleAction> getBattleActions() {
@@ -224,7 +225,7 @@ public class Pokemon {
 
     /**
      * @param type the type of BattleAction to put in the list to return
-     * @return an unmodifiable list of BattleAction objects of the specified type, sorted by description
+     * @return an unmodifiable list of BattleAction objects of the specified type
      */
     @JsonIgnore
     public <T extends BattleAction> List<T> getBattleActions(Class<T> type) {
@@ -234,12 +235,23 @@ public class Pokemon {
         return actions.stream()
             .filter(type::isInstance)
             .map(type::cast)
-            .sorted(Comparator.comparing(T::description, SWE_COLLATOR))
+            .sorted(Comparator.comparingInt(Pokemon::actionOrder).thenComparing(BattleAction::description, SWE_COLLATOR))
             .toList();
     }
 
     /**
-     * @return an unmodifiable list containing the attacks held by the Pokémon, sorted by desctiption
+     * @param action the BattleAction object whose sort order is to be determined
+     * @return the sort order value of the supplied BattleAction object
+     */
+    private static int actionOrder(BattleAction action) {
+        return switch (action) {
+            case Attack _ -> 1;
+            case Potion _ -> 2;
+        };
+    }
+
+    /**
+     * @return an unmodifiable list containing the attacks held by the Pokémon
      */
     public List<Attack> getAttacks() {
         return getBattleActions(Attack.class);
