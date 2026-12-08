@@ -1,6 +1,7 @@
 package com.clarindev.school.battler;
 
 import com.clarindev.school.battler.model.Trainer;
+import com.clarindev.school.battler.model.TrainerStats;
 import com.clarindev.school.battler.service.PokemonCollection;
 import com.clarindev.school.battler.ui.MenuManager;
 import com.clarindev.school.battler.ui.TerminalReader;
@@ -11,6 +12,7 @@ import java.text.Collator;
 import java.util.HexFormat;
 import java.util.Locale;
 
+import static com.clarindev.school.battler.model.Trainer.LAST_SESSION;
 import static com.clarindev.school.battler.repository.PokemonCollectionIO.PokemonCollectionIOException;
 import static com.clarindev.school.battler.repository.PokemonCollectionIO.savePokemonCollection;
 import static com.clarindev.school.battler.service.Pause.pause;
@@ -39,10 +41,10 @@ public class Battler {
     private Battler() {
         String name = getUserName();
         PokemonCollection pokemonCollection = new PokemonCollection();
+        TrainerStats stats = new TrainerStats();
         String nameEncoded = HexFormat.of().formatHex(name.getBytes(StandardCharsets.UTF_8));  // temporary solution
-        Path lastSessionPath = Path.of("data/trainers", nameEncoded, "last-session");
-        Path collectionsPath = Path.of("data/trainers", nameEncoded, "collections");
-        trainer = new Trainer(name, pokemonCollection, lastSessionPath, collectionsPath);
+        Path basePath = Path.of("data/trainers", nameEncoded);
+        trainer = new Trainer(name, pokemonCollection, stats, basePath);
         println();
         pause();
         printWelcomeMessage();
@@ -75,9 +77,11 @@ public class Battler {
         println();
         pause();
         try {
-            savePokemonCollection(trainer.pokemonCollection().getPokemonCollection(), trainer.lastSessionPath());
+            savePokemonCollection(trainer.pokemonCollection().getPokemonCollection(),
+                trainer.basePath().resolve(LAST_SESSION));
         } catch (PokemonCollectionIOException e) {
-            println(PRINT_PREFIX + "det gick inte att spara '" + trainer.lastSessionPath().getFileName() + "'");
+            println(PRINT_PREFIX + "det gick inte att spara '" +
+                trainer.basePath().resolve(LAST_SESSION).getFileName() + "'");
             println();
             pause();
         }

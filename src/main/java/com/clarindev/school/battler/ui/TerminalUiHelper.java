@@ -36,7 +36,7 @@ public class TerminalUiHelper {
      * @return a unique string
      */
     public static String getUniqueString(String message, int minLength, int maxLength, Whitespace whitespace,
-                                         Predicate<String> predicate, String notUnique) {
+            Predicate<String> predicate, String notUnique) {
         String uniqueString = null;
         while (uniqueString == null) {
             String input = switch (whitespace) {

@@ -16,17 +16,22 @@ import static com.clarindev.school.battler.ui.TerminalPrinter.printlnStyled;
  * Represents the user (that is a Pokémon trainer) of the application.
  * @param name the trainer's name
  * @param pokemonCollection holds a Pokémon collection
- * @param lastSessionPath the path to the file that contains the Pokémon collection used when the application closed down
- * @param collectionsPath the path to the directory used for storing Pokémon collection files
+ * @param stats holds stats about the battles this trainer has participated in
+ * @param basePath the path to the base directory reserved for this trainer
  */
-public record Trainer(String name, PokemonCollection pokemonCollection, Path lastSessionPath, Path collectionsPath) {
+public record Trainer(String name, PokemonCollection pokemonCollection, TrainerStats stats, Path basePath) {
+    /** Name of the file that holds the Pokémon collection used before closing the application. */
+    public static final String LAST_SESSION = "last-session";
+    /** Name of the directory that holds the trainer's saved Pokémon collections. */
+    public static final String COLLECTIONS = "collections";
+
     public Trainer {
-        if (!pokemonCollection.loadPokemonCollection(lastSessionPath)) {
+        if (!pokemonCollection.loadPokemonCollection(basePath.resolve(LAST_SESSION))) {
             pokemonCollection.loadDefaultPokemonCollection(false);
         }
-        if (!Files.isDirectory(collectionsPath)) {
+        if (!Files.isDirectory(basePath.resolve(COLLECTIONS))) {
             try {
-                Files.createDirectories(collectionsPath);
+                Files.createDirectories(basePath.resolve(COLLECTIONS));
             } catch (IOException e) {
                 println();
                 pause();

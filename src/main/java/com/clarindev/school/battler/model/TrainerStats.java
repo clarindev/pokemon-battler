@@ -117,6 +117,7 @@ public class TrainerStats {
     /**
      * @return an unmodifiable list of zero or more Pokémon, all used the exact same highest number of times
      */
+    @JsonIgnore
     public List<PokemonRecord> getMostUsedPokemon() {
         return filterByMaxIntValue(pokemonRecords.values(), PokemonRecord::total, PokemonRecord::name);
     }
@@ -124,6 +125,7 @@ public class TrainerStats {
     /**
      * @return an unmodifiable list of zero or more attacks, all used the exact same highest number of times
      */
+    @JsonIgnore
     public List<AttackRecord> getMostUsedAttacks() {
         return filterByMaxIntValue(attackRecords.values(), AttackRecord::timesUsed, AttackRecord::name);
     }

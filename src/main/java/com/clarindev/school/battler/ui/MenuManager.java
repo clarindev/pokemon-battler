@@ -18,6 +18,7 @@ import static com.clarindev.school.battler.Battler.FILE_NAME_MAX_LENGTH;
 import static com.clarindev.school.battler.Battler.FILE_NAME_MIN_LENGTH;
 import static com.clarindev.school.battler.Battler.PRINT_PREFIX;
 import static com.clarindev.school.battler.Battler.SWE_COLLATOR;
+import static com.clarindev.school.battler.model.Trainer.COLLECTIONS;
 import static com.clarindev.school.battler.service.Pause.pause;
 import static com.clarindev.school.battler.ui.TerminalPrinter.Color.RED;
 import static com.clarindev.school.battler.ui.TerminalPrinter.println;
@@ -54,7 +55,7 @@ public class MenuManager {
      */
     public MenuManager(Trainer trainer) {
         collection = trainer.pokemonCollection();
-        collectionsDir = trainer.collectionsPath();
+        collectionsDir = trainer.basePath().resolve(COLLECTIONS);
     }
 
     /**
@@ -345,7 +346,7 @@ public class MenuManager {
         /**
          * @return the text associated with the main menu item
          */
-        public String getMenuText() {
+        private String getMenuText() {
             return menuText;
         }
 
