@@ -21,12 +21,6 @@ import static com.clarindev.school.battler.ui.TerminalPrinter.printlnStyled;
  */
 public record Trainer(String name, PokemonCollection pokemonCollection, Path lastSessionPath, Path collectionsPath) {
     public Trainer {
-        if (name == null || name.isBlank() ||
-                pokemonCollection == null || lastSessionPath == null || collectionsPath == null) {
-            throw new IllegalArgumentException(
-                "check the arguments, none of them can be null and 'name' cannot be empty or blank");
-        }
-
         if (!pokemonCollection.loadPokemonCollection(lastSessionPath)) {
             pokemonCollection.loadDefaultPokemonCollection(false);
         }

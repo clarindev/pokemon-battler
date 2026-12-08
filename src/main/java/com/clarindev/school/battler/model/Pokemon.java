@@ -300,7 +300,7 @@ public class Pokemon {
     }
 
     /**
-     * A Pokemon object is only equal to other Pokemon objects that have the same case-insensitive name.
+     * A Pokemon object is equal to other Pokemon objects that have the same case-insensitive name.
      * @param otherObject the object to check for equality with this object
      * @return true if this object is equal to otherObject, false otherwise
      */

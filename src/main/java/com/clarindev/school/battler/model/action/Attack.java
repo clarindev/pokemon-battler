@@ -107,7 +107,7 @@ public record Attack(String name, Type type, int baseDamage, int accuracy) imple
     }
 
     /**
-     * An Attack object is only equal to other Attack objects that have the same case-insensitive name and Type.
+     * An Attack object is equal to other Attack objects that have the same case-insensitive name and Type.
      * @param otherObject the object to check for equality with this object
      * @return true if this object is equal to otherObject, false otherwise
      */
