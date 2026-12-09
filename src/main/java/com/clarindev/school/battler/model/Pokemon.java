@@ -118,6 +118,18 @@ public class Pokemon {
     }
 
     /**
+     * Copies the Pokémon.
+     * @param pokemon the Pokémon to copy
+     * @return the copy
+     */
+    public Pokemon copy(Pokemon pokemon) {
+        if (pokemon == null) {
+            return null;
+        }
+        return new Pokemon(pokemon.name, pokemon.type, pokemon.maxHp, pokemon.getAttacks());
+    }
+
+    /**
      * @return the Pokémon's name
      */
     public String getName() {
