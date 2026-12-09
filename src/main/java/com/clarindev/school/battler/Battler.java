@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.Collator;
 import java.util.HexFormat;
+import java.util.List;
 import java.util.Locale;
 
 import static com.clarindev.school.battler.model.Trainer.LAST_SESSION;
@@ -38,12 +39,13 @@ public class Battler {
     public static final int NAME_MAX_LENGTH = 25;
     public static final int FILE_NAME_MIN_LENGTH = 1;
     public static final int FILE_NAME_MAX_LENGTH = 15;
+    private static final List<String> INVALID_USERNAMES = List.of("CPU", "CPU_1", "CPU_2");
 
     private final Trainer trainer;
     private boolean quit = false;
 
     private Battler() {
-        String name = getUserName();
+        String name = getUsername();
         PokemonCollection pokemonCollection = new PokemonCollection();
         String nameEncoded = HexFormat.of().formatHex(name.getBytes(StandardCharsets.UTF_8));  // temporary solution
         Path basePath = Path.of("data/trainers", nameEncoded);
@@ -99,7 +101,7 @@ public class Battler {
      * Asks the user to enter a name.
      * @return the entered name
      */
-    private String getUserName() {
+    private String getUsername() {
         println();
         pause();
         String name = null;
@@ -107,7 +109,11 @@ public class Battler {
             name = readNormalizedString("Ditt namn (" + NAME_MIN_LENGTH + "-" + NAME_MAX_LENGTH + " tecken)",
                 NAME_MIN_LENGTH, NAME_MAX_LENGTH);
             pause();
-            if (!askYesNoQuestion("Är '" + name + "' korrekt? (j/n)")) {
+            if (INVALID_USERNAMES.contains(name.toUpperCase(Locale.ROOT))) {
+                println(PRINT_PREFIX + "'" + name + "' är tyvärr inte tillåtet som namn");
+                name = null;
+                pause();
+            } else if (!askYesNoQuestion("Är '" + name + "' korrekt? (j/n)")) {
                 name = null;
                 pause();
             }
