@@ -150,7 +150,8 @@ public class Battler {
             Version: %s
             
             Kom ihåg: Du kan återvända till föregående meny eller
-                      avbryta en inmatning genom att trycka 'Enter'\
+                      avbryta en inmatning genom att trycka 'Enter'.
+                      Dock inte under pågående strid.\
             """.formatted(trainer.name(), APPLICATION_NAME, APPLICATION_VERSION)
         );
     }

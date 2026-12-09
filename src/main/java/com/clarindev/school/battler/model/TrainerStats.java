@@ -215,7 +215,7 @@ public class TrainerStats {
         for (AttackRecord attack : attackList) {
             stats += attack.name + ", typ: " + attack.type + "\n";
         }
-        stats += "\n  -----------------\n";
+        stats += "\n  -----------------";
         println(stats);
     }
 

@@ -3,8 +3,11 @@ package com.clarindev.school.battler.ui;
 import com.clarindev.school.battler.model.action.Attack;
 import com.clarindev.school.battler.model.Pokemon;
 import com.clarindev.school.battler.model.Trainer;
+import com.clarindev.school.battler.model.player.CpuPlayer;
+import com.clarindev.school.battler.model.player.TrainerPlayer;
 import com.clarindev.school.battler.repository.JsonFileHandler;
 import com.clarindev.school.battler.repository.JsonFileHandler.JsonIOException;
+import com.clarindev.school.battler.service.Battle;
 import com.clarindev.school.battler.service.PokemonCollection;
 
 import java.io.IOException;
@@ -36,16 +39,19 @@ import static com.clarindev.school.battler.ui.TerminalUiHelper.printListNumbered
  */
 public class MenuManager {
     private final List<MainMenuItem> mainMenuItems = List.of(
-        /*  1. */ MainMenuItem.SHOW,
-        /*  2. */ MainMenuItem.SHOW_ALL,
-        /*  3. */ MainMenuItem.CREATE,
-        /*  4. */ MainMenuItem.EDIT,
-        /*  5. */ MainMenuItem.REMOVE,
-        /*  6. */ MainMenuItem.REMOVE_ALL,
-        /*  7. */ MainMenuItem.FILES,
-        /*  8. */ MainMenuItem.DEFAULT,
-        /*  9. */ MainMenuItem.QUIT
+        /*  1. */ MainMenuItem.BATTLE,
+        /*  2. */ MainMenuItem.STATS,
+        /*  3. */ MainMenuItem.SHOW,
+        /*  4. */ MainMenuItem.SHOW_ALL,
+        /*  5. */ MainMenuItem.CREATE,
+        /*  6. */ MainMenuItem.EDIT,
+        /*  7. */ MainMenuItem.REMOVE,
+        /*  8. */ MainMenuItem.REMOVE_ALL,
+        /*  9. */ MainMenuItem.FILES,
+        /* 10. */ MainMenuItem.DEFAULT,
+        /* 11. */ MainMenuItem.QUIT
     );
+    private final Trainer trainer;
     private final PokemonCollection collection;
     private final Path collectionsDir;
     private boolean continueRunning = true;
@@ -54,6 +60,7 @@ public class MenuManager {
      * @param trainer the Pokémon trainer that is using the application
      */
     public MenuManager(Trainer trainer) {
+        this.trainer = trainer;
         collection = trainer.pokemonCollection();
         collectionsDir = trainer.basePath().resolve(COLLECTIONS);
     }
@@ -75,6 +82,46 @@ public class MenuManager {
             // the user chose to go back to this menu by pressing 'Enter'
         }
         return continueRunning;
+    }
+
+    /**
+     * Lets the user select a Pokémon for a battle and then starts the battle.
+     */
+    private void doBattle() {
+        Pokemon pokemon;
+        List<Pokemon> pokemonList = collection.getPokemonCollection();
+        if (pokemonList.isEmpty()) {
+            println();
+            pause();
+            println(PRINT_PREFIX + "det finns ingen Pokémon att välja");
+            return;
+        }
+        while (true) {
+            println();
+            pause();
+            println(PRINT_PREFIX + "Välj Pokémon");
+            printListNumbered(pokemonList, Pokemon::getName, 0);
+            int selected = readInt("", 1, pokemonList.size()) - 1;
+            pokemon = pokemonList.get(selected);
+            if (pokemon.hasFainted()) {
+                println();
+                pause();
+                println(PRINT_PREFIX + "vald Pokémon är avsimmad, gör ett nytt försök");
+                continue;
+            }
+            break;
+        }
+        setEnterAllowed(false);
+        TrainerPlayer player1 = new TrainerPlayer(pokemon, trainer);
+        CpuPlayer player2 = new CpuPlayer(pokemon);
+        new Battle(player1, player2).battle();
+    }
+
+    /**
+     * Handles that the user selected to have its stats shown.
+     */
+    private void showStats() {
+        trainer.stats().printStats();
     }
 
     /**
@@ -325,15 +372,17 @@ public class MenuManager {
      * The application's main menu items.
      */
     private enum MainMenuItem {
-        /*  1. Show a Pokémon. */        SHOW       ("Visa",              MenuManager::showPokemon),
-        /*  2. Show all Pokémon. */      SHOW_ALL   ("Visa alla",         MenuManager::showAllPokemon),
-        /*  3. Create a Pokémon. */      CREATE     ("Skapa",             MenuManager::createPokemon),
-        /*  4. Edit a Pokémon. */        EDIT       ("Redigera",          MenuManager::displayEditPokemonMenu),
-        /*  5. Remove a Pokémon. */      REMOVE     ("Radera",            MenuManager::removePokemon),
-        /*  6. Remove all Pokémon. */    REMOVE_ALL ("Radera alla",       MenuManager::removeAllPokemon),
-        /*  7. Manage files. */          FILES      ("Hantera filer",     MenuManager::displayFileManagingMenu),
-        /*  8. Default collection. */    DEFAULT    ("Standardsamlingen", MenuManager::loadDefaultPokemonCollection),
-        /*  9. Quit the application. */  QUIT       ("Avsluta",           MenuManager::quit);
+        /*  1. Start a battle. */        BATTLE     ("Strid",             MenuManager::doBattle),
+        /*  2. Show statistics. */       STATS      ("Statistik",         MenuManager::showStats),
+        /*  3. Show a Pokémon. */        SHOW       ("Visa",              MenuManager::showPokemon),
+        /*  4. Show all Pokémon. */      SHOW_ALL   ("Visa alla",         MenuManager::showAllPokemon),
+        /*  5. Create a Pokémon. */      CREATE     ("Skapa",             MenuManager::createPokemon),
+        /*  6. Edit a Pokémon. */        EDIT       ("Redigera",          MenuManager::displayEditPokemonMenu),
+        /*  7. Remove a Pokémon. */      REMOVE     ("Radera",            MenuManager::removePokemon),
+        /*  8. Remove all Pokémon. */    REMOVE_ALL ("Radera alla",       MenuManager::removeAllPokemon),
+        /*  9. Manage files. */          FILES      ("Hantera filer",     MenuManager::displayFileManagingMenu),
+        /* 10. Default collection. */    DEFAULT    ("Standardsamlingen", MenuManager::loadDefaultPokemonCollection),
+        /* 11. Quit the application. */  QUIT       ("Avsluta",           MenuManager::quit);
 
         private final String menuText;
         private final Consumer<MenuManager> action;

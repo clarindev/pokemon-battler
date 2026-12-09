@@ -15,4 +15,11 @@ public class Battle {
     public Battle(Player player1, CpuPlayer player2) {
 
     }
+
+    /**
+     *
+     */
+    public void battle() {
+
+    }
 }
