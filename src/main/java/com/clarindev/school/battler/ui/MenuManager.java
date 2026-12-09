@@ -1,19 +1,23 @@
 package com.clarindev.school.battler.ui;
 
+import com.clarindev.school.battler.model.Type;
 import com.clarindev.school.battler.model.action.Attack;
 import com.clarindev.school.battler.model.Pokemon;
 import com.clarindev.school.battler.model.Trainer;
+import com.clarindev.school.battler.model.action.Potion;
 import com.clarindev.school.battler.model.player.CpuPlayer;
 import com.clarindev.school.battler.model.player.TrainerPlayer;
 import com.clarindev.school.battler.repository.JsonFileHandler;
 import com.clarindev.school.battler.repository.JsonFileHandler.JsonIOException;
 import com.clarindev.school.battler.service.Battle;
 import com.clarindev.school.battler.service.PokemonCollection;
+import com.clarindev.school.battler.service.RandomAttacksProvider;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Random;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
@@ -21,7 +25,10 @@ import static com.clarindev.school.battler.Battler.FILE_NAME_MAX_LENGTH;
 import static com.clarindev.school.battler.Battler.FILE_NAME_MIN_LENGTH;
 import static com.clarindev.school.battler.Battler.PRINT_PREFIX;
 import static com.clarindev.school.battler.Battler.SWE_COLLATOR;
+import static com.clarindev.school.battler.model.Pokemon.HP_MAX;
+import static com.clarindev.school.battler.model.Pokemon.HP_MIN;
 import static com.clarindev.school.battler.model.Trainer.COLLECTIONS;
+import static com.clarindev.school.battler.model.Type.TYPES;
 import static com.clarindev.school.battler.service.Pause.pause;
 import static com.clarindev.school.battler.ui.TerminalPrinter.Color.RED;
 import static com.clarindev.school.battler.ui.TerminalPrinter.println;
@@ -111,9 +118,18 @@ public class MenuManager {
             }
             break;
         }
+        TrainerPlayer player1 = new TrainerPlayer(Pokemon.copy(pokemon), trainer);
+        Random random = new Random();
+        Type type = TYPES.get(random.nextInt(TYPES.size()));
+        int hp = random.nextInt((int) (HP_MAX * 0.85), HP_MAX + 1);
+        hp = Math.max(hp, HP_MIN);
+        CpuPlayer player2 = new CpuPlayer(new Pokemon("CPU", type, hp, RandomAttacksProvider.getRandomAttacks()));
+        for (Pokemon currentPokemon : new Pokemon[]{player1.getPokemon(), player2.getPokemon()}) {
+            currentPokemon.addOrReplaceBattleAction(new Potion(Potion.Strength.STRONG));
+            currentPokemon.addOrReplaceBattleAction(new Potion(Potion.Strength.MEDIUM));
+            currentPokemon.addOrReplaceBattleAction(new Potion(Potion.Strength.WEAK));
+        }
         setEnterAllowed(false);
-        TrainerPlayer player1 = new TrainerPlayer(pokemon, trainer);
-        CpuPlayer player2 = new CpuPlayer(pokemon);
         new Battle(player1, player2).battle();
     }
 
