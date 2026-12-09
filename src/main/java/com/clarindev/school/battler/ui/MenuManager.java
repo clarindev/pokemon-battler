@@ -3,8 +3,8 @@ package com.clarindev.school.battler.ui;
 import com.clarindev.school.battler.model.action.Attack;
 import com.clarindev.school.battler.model.Pokemon;
 import com.clarindev.school.battler.model.Trainer;
-import com.clarindev.school.battler.repository.PokemonCollectionIO;
-import com.clarindev.school.battler.repository.PokemonCollectionIO.PokemonCollectionIOException;
+import com.clarindev.school.battler.repository.JsonFileHandler;
+import com.clarindev.school.battler.repository.JsonFileHandler.JsonIOException;
 import com.clarindev.school.battler.service.PokemonCollection;
 
 import java.io.IOException;
@@ -268,9 +268,9 @@ public class MenuManager {
                 boolean fileExists = Files.exists(collectionsDir.resolve(fileName));
                 if (askYesNoQuestion((!fileExists ? "Spara '" : "Skriv över '") + fileName + "'? (j/n)")) {
                     try {
-                        PokemonCollectionIO.savePokemonCollection(
+                        JsonFileHandler.savePokemonCollection(
                             collection.getPokemonCollection(), collectionsDir.resolve(fileName));
-                    } catch (PokemonCollectionIOException e) {
+                    } catch (JsonIOException e) {
                         println();
                         pause();
                         println(PRINT_PREFIX + "det gick inte att spara '" + fileName + "'");

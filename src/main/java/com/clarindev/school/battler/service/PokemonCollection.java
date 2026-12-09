@@ -5,7 +5,8 @@ import com.clarindev.school.battler.model.action.Attack;
 import com.clarindev.school.battler.model.InvalidPokemonDataException;
 import com.clarindev.school.battler.model.Pokemon;
 import com.clarindev.school.battler.model.Type;
-import com.clarindev.school.battler.repository.PokemonCollectionIO;
+import com.clarindev.school.battler.repository.JsonFileHandler;
+import com.clarindev.school.battler.repository.JsonFileHandler.JsonIOException;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -23,7 +24,6 @@ import static com.clarindev.school.battler.model.Pokemon.ATTACKS_MIN_AMOUNT;
 import static com.clarindev.school.battler.model.Pokemon.HP_MAX;
 import static com.clarindev.school.battler.model.Pokemon.HP_MIN;
 import static com.clarindev.school.battler.model.Type.TYPES;
-import static com.clarindev.school.battler.repository.PokemonCollectionIO.PokemonCollectionIOException;
 import static com.clarindev.school.battler.service.DefaultPokemonCollectionProvider.getDefaultPokemon;
 import static com.clarindev.school.battler.service.Pause.Duration.EXTENDED;
 import static com.clarindev.school.battler.service.Pause.Duration.LONG;
@@ -292,7 +292,7 @@ public class PokemonCollection {
     public boolean loadPokemonCollection(Path filePath) {
         boolean couldLoad = false;
         try {
-            List<Pokemon> loaded = PokemonCollectionIO.loadPokemonCollection(filePath);
+            List<Pokemon> loaded = JsonFileHandler.loadPokemonCollection(filePath);
             POKEMON_COLLECTION.clear();
             POKEMON_COLLECTION.addAll(loaded);
             couldLoad = true;
@@ -302,7 +302,7 @@ public class PokemonCollection {
             print(PRINT_PREFIX + "det gick inte att ladda '" + filePath.getFileName() + "'\n" +
                 " ".repeat(PRINT_PREFIX.length()) + "ogiltig data: ");
             printlnStyled(e1.getMessage(), RED, false, false);
-        } catch (PokemonCollectionIOException e2) {
+        } catch (JsonIOException e2) {
             println();
             pause();
             println(PRINT_PREFIX + "det gick inte att ladda '" + filePath.getFileName() + "'");

@@ -2,6 +2,7 @@ package com.clarindev.school.battler;
 
 import com.clarindev.school.battler.model.Trainer;
 import com.clarindev.school.battler.model.TrainerStats;
+import com.clarindev.school.battler.repository.JsonFileHandler.JsonIOException;
 import com.clarindev.school.battler.service.PokemonCollection;
 import com.clarindev.school.battler.ui.MenuManager;
 import com.clarindev.school.battler.ui.TerminalReader;
@@ -13,8 +14,7 @@ import java.util.HexFormat;
 import java.util.Locale;
 
 import static com.clarindev.school.battler.model.Trainer.LAST_SESSION;
-import static com.clarindev.school.battler.repository.PokemonCollectionIO.PokemonCollectionIOException;
-import static com.clarindev.school.battler.repository.PokemonCollectionIO.savePokemonCollection;
+import static com.clarindev.school.battler.repository.JsonFileHandler.savePokemonCollection;
 import static com.clarindev.school.battler.service.Pause.pause;
 import static com.clarindev.school.battler.ui.TerminalPrinter.Color.RED;
 import static com.clarindev.school.battler.ui.TerminalPrinter.println;
@@ -79,7 +79,7 @@ public class Battler {
         try {
             savePokemonCollection(trainer.pokemonCollection().getPokemonCollection(),
                 trainer.basePath().resolve(LAST_SESSION));
-        } catch (PokemonCollectionIOException e) {
+        } catch (JsonIOException e) {
             println(PRINT_PREFIX + "det gick inte att spara '" +
                 trainer.basePath().resolve(LAST_SESSION).getFileName() + "'");
             println();
