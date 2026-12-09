@@ -1,5 +1,6 @@
 package com.clarindev.school.battler;
 
+import com.clarindev.school.battler.model.InvalidPokemonDataException;
 import com.clarindev.school.battler.model.Trainer;
 import com.clarindev.school.battler.model.TrainerStats;
 import com.clarindev.school.battler.repository.JsonFileHandler.JsonIOException;
@@ -8,15 +9,18 @@ import com.clarindev.school.battler.ui.MenuManager;
 import com.clarindev.school.battler.ui.TerminalReader;
 
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.Collator;
 import java.util.HexFormat;
 import java.util.Locale;
 
 import static com.clarindev.school.battler.model.Trainer.LAST_SESSION;
+import static com.clarindev.school.battler.repository.JsonFileHandler.loadTrainerStats;
 import static com.clarindev.school.battler.repository.JsonFileHandler.savePokemonCollection;
 import static com.clarindev.school.battler.service.Pause.pause;
 import static com.clarindev.school.battler.ui.TerminalPrinter.Color.RED;
+import static com.clarindev.school.battler.ui.TerminalPrinter.print;
 import static com.clarindev.school.battler.ui.TerminalPrinter.println;
 import static com.clarindev.school.battler.ui.TerminalPrinter.printlnStyled;
 import static com.clarindev.school.battler.ui.TerminalReader.askYesNoQuestion;
@@ -41,9 +45,9 @@ public class Battler {
     private Battler() {
         String name = getUserName();
         PokemonCollection pokemonCollection = new PokemonCollection();
-        TrainerStats stats = new TrainerStats();
         String nameEncoded = HexFormat.of().formatHex(name.getBytes(StandardCharsets.UTF_8));  // temporary solution
         Path basePath = Path.of("data/trainers", nameEncoded);
+        TrainerStats stats = getTrainerStats(basePath.resolve(Trainer.STATS));
         trainer = new Trainer(name, pokemonCollection, stats, basePath);
         println();
         pause();
@@ -109,6 +113,31 @@ public class Battler {
             }
         }
         return name;
+    }
+
+    /**
+     * Returns a TrainerStats object loaded from file or one created in this method.
+     * @param filePath the path to a TrainerStats object that may or may not exist
+     * @return a TrainerStats object
+     */
+    private TrainerStats getTrainerStats(Path filePath) {
+        TrainerStats stats = new TrainerStats();
+        if (Files.isRegularFile(filePath)) {
+            try {
+                stats = loadTrainerStats(filePath);
+            } catch (InvalidPokemonDataException e1) {
+                println();
+                pause();
+                print(PRINT_PREFIX + "det gick inte att ladda '" + filePath.getFileName() + "'\n" +
+                    " ".repeat(PRINT_PREFIX.length()) + "ogiltig data: ");
+                printlnStyled(e1.getMessage(), RED, false, false);
+            } catch (JsonIOException e2) {
+                println();
+                pause();
+                println(PRINT_PREFIX + "det gick inte att ladda '" + filePath.getFileName() + "'");
+            }
+        }
+        return stats;
     }
 
     /**

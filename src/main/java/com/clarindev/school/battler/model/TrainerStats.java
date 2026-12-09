@@ -19,7 +19,7 @@ import static com.clarindev.school.battler.service.Pause.pause;
 import static com.clarindev.school.battler.ui.TerminalPrinter.println;
 
 /**
- * Used to keep battle stats for a trainer.
+ * Used to keep stats collected from battles that a trainer has participated in.
  */
 public class TrainerStats {
     private final Map<String, PokemonRecord> pokemonRecords = new HashMap<>();

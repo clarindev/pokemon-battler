@@ -22,6 +22,8 @@ import static com.clarindev.school.battler.ui.TerminalPrinter.printlnStyled;
 public record Trainer(String name, PokemonCollection pokemonCollection, TrainerStats stats, Path basePath) {
     /** Name of the file that holds the Pokémon collection used before closing the application. */
     public static final String LAST_SESSION = "last-session";
+    /** Name of the file that holds the stats collected from battles that a trainer has participated in. */
+    public static final String STATS = "stats";
     /** Name of the directory that holds the trainer's saved Pokémon collections. */
     public static final String COLLECTIONS = "collections";
 
