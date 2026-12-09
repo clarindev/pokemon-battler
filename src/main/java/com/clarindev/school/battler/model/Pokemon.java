@@ -118,11 +118,11 @@ public class Pokemon {
     }
 
     /**
-     * Copies the Pokémon.
+     * Copies a Pokémon.
      * @param pokemon the Pokémon to copy
      * @return the copy
      */
-    public Pokemon copy(Pokemon pokemon) {
+    public static Pokemon copy(Pokemon pokemon) {
         if (pokemon == null) {
             return null;
         }
