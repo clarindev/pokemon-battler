@@ -110,7 +110,7 @@ public record Attack(String name, Type type, int baseDamage, int accuracy) imple
             boolean criticalHit = (RANDOM.nextInt(100) < CRITICAL_HIT_CHANCE);
             int damage = (int) (baseDamage * effectiveness * (criticalHit ? 2 : 1));
             opponent.getPokemon().takeDamage(damage);
-            println(String.format(Locale.of("sv"), "Typeffektivitet = %.1f", effectiveness));
+            println(String.format(Locale.of("sv"), "Typeffektivitet: %.1f", effectiveness));
             if (criticalHit) {
                 printlnStyled("* Kritisk träff! *", YELLOW, true, false);
             }

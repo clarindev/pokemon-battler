@@ -66,7 +66,7 @@ public class Battle {
             println(player1Pokemon.getName() + " (" + player1Pokemon.getType() + ") " +
                 "har "+ player1Pokemon.getCurrentHp() + " HP");
             println(player2Pokemon.getName() + " (" + player2Pokemon.getType() + ") " +
-                " har " + player2Pokemon.getCurrentHp() + " HP");
+                "har " + player2Pokemon.getCurrentHp() + " HP");
             println();
             pause();
             List<BattleAction> actions = currentPlayer.getPokemon().getBattleActions();
