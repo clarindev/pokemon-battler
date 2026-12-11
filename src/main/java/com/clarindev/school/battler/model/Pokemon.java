@@ -4,6 +4,7 @@ import com.clarindev.school.battler.Battler;
 import com.clarindev.school.battler.model.action.Attack;
 import com.clarindev.school.battler.model.action.BattleAction;
 import com.clarindev.school.battler.model.action.Potion;
+import com.clarindev.school.battler.ui.TerminalPrinter.Color;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -18,6 +19,10 @@ import java.util.Set;
 import java.util.StringJoiner;
 
 import static com.clarindev.school.battler.Battler.SWE_COLLATOR;
+import static com.clarindev.school.battler.service.Pause.Duration.LONG;
+import static com.clarindev.school.battler.service.Pause.Duration.MEDIUM;
+import static com.clarindev.school.battler.service.Pause.pause;
+import static com.clarindev.school.battler.ui.TerminalPrinter.printStyled;
 import static com.clarindev.school.battler.ui.TerminalPrinter.println;
 
 /**
@@ -118,15 +123,11 @@ public class Pokemon {
     }
 
     /**
-     * Copies a Pokémon.
-     * @param pokemon the Pokémon to copy
-     * @return the copy
+     * @return a copy of this Pokémon
      */
-    public static Pokemon copy(Pokemon pokemon) {
-        if (pokemon == null) {
-            return null;
-        }
-        return new Pokemon(pokemon.name, pokemon.type, pokemon.maxHp, pokemon.getAttacks());
+    @JsonIgnore
+    public Pokemon getCopy() {
+        return new Pokemon(name,type, maxHp, getAttacks());
     }
 
     /**
@@ -194,10 +195,14 @@ public class Pokemon {
      */
     public void setMaxHp(int maxHp) {
         if (maxHp >= HP_MIN && maxHp <= HP_MAX) {
-            currentHp = Math.min(new BigDecimal(currentHp)
-                .multiply(new BigDecimal(maxHp))
-                .divide(new BigDecimal(this.maxHp), RoundingMode.HALF_UP)
-                .intValue(), maxHp);
+            if (this.maxHp != 0) {
+                currentHp = Math.min(new BigDecimal(currentHp)
+                    .multiply(new BigDecimal(maxHp))
+                    .divide(new BigDecimal(this.maxHp), RoundingMode.HALF_UP)
+                    .intValue(), maxHp);
+            } else {
+                currentHp = maxHp;
+            }
             this.maxHp = maxHp;
         }
     }
@@ -267,6 +272,18 @@ public class Pokemon {
      */
     public List<Attack> getAttacks() {
         return getBattleActions(Attack.class);
+    }
+
+    /**
+     * Prints a message from a Pokémon. (PokémonName: The Pokémon's message.)
+     * @param pokemon the Pokémon that has something to say
+     * @param message what the Pokémon has to say
+     * @param nameColor the color to use for the Pokémon's name
+     */
+    public static void printMessageFromPokemon(Pokemon pokemon, String message, Color nameColor) {
+        pause(MEDIUM, LONG);
+        printStyled(pokemon.getName() + ": ", nameColor, true, true);
+        println(message);
     }
 
     /**

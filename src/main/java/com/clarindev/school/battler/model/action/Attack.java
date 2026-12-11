@@ -4,10 +4,16 @@ import com.clarindev.school.battler.model.InvalidPokemonDataException;
 import com.clarindev.school.battler.model.player.Player;
 import com.clarindev.school.battler.model.Pokemon;
 import com.clarindev.school.battler.model.Type;
+import com.clarindev.school.battler.model.player.TrainerPlayer;
 
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Random;
 import java.util.StringJoiner;
+
+import static com.clarindev.school.battler.ui.TerminalPrinter.Color.YELLOW;
+import static com.clarindev.school.battler.ui.TerminalPrinter.println;
+import static com.clarindev.school.battler.ui.TerminalPrinter.printlnStyled;
 
 /**
  * Represents an attack a Pokémon can hold. Use the constants of this record class as an aid to ensure valid data is
@@ -30,6 +36,10 @@ public record Attack(String name, Type type, int baseDamage, int accuracy) imple
     public static final int ACCURACY_MIN = 0;
     /** The maximum accuracy an attack should be allowed to have. */
     public static final int ACCURACY_MAX = 100;
+    /** The chance of a critical hit, in percent. */
+    private static final int CRITICAL_HIT_CHANCE = 15;
+
+    private final static Random RANDOM = new Random();
 
     /**
      * @throws InvalidPokemonDataException Pokémon domain object received invalid data, unchecked exception
@@ -95,7 +105,22 @@ public record Attack(String name, Type type, int baseDamage, int accuracy) imple
      */
     @Override
     public void performAction(Player player, Player opponent) {
-        //TODO
+        if (RANDOM.nextInt(ACCURACY_MAX) < accuracy) {
+            double effectiveness = type.effectivenessAgainst(opponent.getPokemon().getType());
+            boolean criticalHit = (RANDOM.nextInt(100) < CRITICAL_HIT_CHANCE);
+            int damage = (int) (baseDamage * effectiveness * (criticalHit ? 2 : 1));
+            opponent.getPokemon().takeDamage(damage);
+            println(String.format(Locale.of("sv"), "Typeffektivitet = %.1f", effectiveness));
+            if (criticalHit) {
+                printlnStyled("* Kritisk träff! *", YELLOW, true, false);
+            }
+            println(opponent.getPokemon().getName() + " tog " + damage + " HP i skada");
+        } else {
+            println("Tyvärr " + player.getName() + ", attacken från " + player.getPokemon().getName() + " misslyckades!");
+        }
+        if (player instanceof TrainerPlayer trainerPlayer) {
+            trainerPlayer.getTrainer().stats().attackUsed(this);
+        }
     }
 
     /**

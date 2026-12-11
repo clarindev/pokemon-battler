@@ -1,23 +1,18 @@
 package com.clarindev.school.battler.ui;
 
-import com.clarindev.school.battler.model.Type;
 import com.clarindev.school.battler.model.action.Attack;
 import com.clarindev.school.battler.model.Pokemon;
 import com.clarindev.school.battler.model.Trainer;
-import com.clarindev.school.battler.model.action.Potion;
-import com.clarindev.school.battler.model.player.CpuPlayer;
 import com.clarindev.school.battler.model.player.TrainerPlayer;
 import com.clarindev.school.battler.repository.JsonFileHandler;
 import com.clarindev.school.battler.repository.JsonFileHandler.JsonIOException;
 import com.clarindev.school.battler.service.Battle;
 import com.clarindev.school.battler.service.PokemonCollection;
-import com.clarindev.school.battler.service.RandomAttacksProvider;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Random;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
@@ -25,10 +20,7 @@ import static com.clarindev.school.battler.Battler.FILE_NAME_MAX_LENGTH;
 import static com.clarindev.school.battler.Battler.FILE_NAME_MIN_LENGTH;
 import static com.clarindev.school.battler.Battler.PRINT_PREFIX;
 import static com.clarindev.school.battler.Battler.SWE_COLLATOR;
-import static com.clarindev.school.battler.model.Pokemon.HP_MAX;
-import static com.clarindev.school.battler.model.Pokemon.HP_MIN;
 import static com.clarindev.school.battler.model.Trainer.COLLECTIONS;
-import static com.clarindev.school.battler.model.Type.TYPES;
 import static com.clarindev.school.battler.service.Pause.pause;
 import static com.clarindev.school.battler.ui.TerminalPrinter.Color.RED;
 import static com.clarindev.school.battler.ui.TerminalPrinter.println;
@@ -56,7 +48,8 @@ public class MenuManager {
         /*  8. */ MainMenuItem.REMOVE_ALL,
         /*  9. */ MainMenuItem.FILES,
         /* 10. */ MainMenuItem.DEFAULT,
-        /* 11. */ MainMenuItem.QUIT
+        /* 11. */ MainMenuItem.DEMO,
+        /* 12. */ MainMenuItem.QUIT
     );
     private final Trainer trainer;
     private final PokemonCollection collection;
@@ -113,24 +106,13 @@ public class MenuManager {
             if (pokemon.hasFainted()) {
                 println();
                 pause();
-                println(PRINT_PREFIX + "vald Pokémon är avsimmad, gör ett nytt försök");
+                println(PRINT_PREFIX + pokemon.getName() + " är avsvimmad");
                 continue;
             }
             break;
         }
-        TrainerPlayer player1 = new TrainerPlayer(Pokemon.copy(pokemon), trainer);
-        Random random = new Random();
-        Type type = TYPES.get(random.nextInt(TYPES.size()));
-        int hp = random.nextInt((int) (HP_MAX * 0.85), HP_MAX + 1);
-        hp = Math.max(hp, HP_MIN);
-        CpuPlayer player2 = new CpuPlayer(new Pokemon("CPU", type, hp, RandomAttacksProvider.getRandomAttacks()));
-        for (Pokemon currentPokemon : new Pokemon[]{player1.getPokemon(), player2.getPokemon()}) {
-            currentPokemon.addOrReplaceBattleAction(new Potion(Potion.Strength.STRONG));
-            currentPokemon.addOrReplaceBattleAction(new Potion(Potion.Strength.MEDIUM));
-            currentPokemon.addOrReplaceBattleAction(new Potion(Potion.Strength.WEAK));
-        }
         setEnterAllowed(false);
-        new Battle(player1, player2).battle();
+        new Battle(new TrainerPlayer(trainer, pokemon.getCopy())).battle();
     }
 
     /**
@@ -191,7 +173,7 @@ public class MenuManager {
             try {
                 switch (selected) {
                     case 1 -> collection.changePokemonType(pokemon);
-                    case 2 -> collection.changePokemonHP(pokemon);
+                    case 2 -> collection.changePokemonHp(pokemon);
                     case 3 -> displayManageAttacksMenu(pokemon);
                     case 4 -> { return; }
                 }
@@ -375,6 +357,13 @@ public class MenuManager {
     }
 
     /**
+     * Handles that the user selected to view the demo.
+     */
+    private void doDemo() {
+        new Battle().battle();
+    }
+
+    /**
      * Handles that the user selected to quit the application.
      */
     private void quit() {
@@ -398,7 +387,8 @@ public class MenuManager {
         /*  8. Remove all Pokémon. */    REMOVE_ALL ("Radera alla",       MenuManager::removeAllPokemon),
         /*  9. Manage files. */          FILES      ("Hantera filer",     MenuManager::displayFileManagingMenu),
         /* 10. Default collection. */    DEFAULT    ("Standardsamlingen", MenuManager::loadDefaultPokemonCollection),
-        /* 11. Quit the application. */  QUIT       ("Avsluta",           MenuManager::quit);
+        /* 11. Run the demo. */          DEMO       ("Demo",              MenuManager::doDemo),
+        /* 12. Quit the application. */  QUIT       ("Avsluta",           MenuManager::quit);
 
         private final String menuText;
         private final Consumer<MenuManager> action;

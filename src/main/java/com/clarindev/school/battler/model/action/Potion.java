@@ -3,20 +3,19 @@ package com.clarindev.school.battler.model.action;
 import com.clarindev.school.battler.model.player.Player;
 import com.clarindev.school.battler.model.Pokemon;
 
-import static com.clarindev.school.battler.Battler.PRINT_PREFIX;
 import static com.clarindev.school.battler.ui.TerminalPrinter.println;
 
 /**
  * Represents a potion that heals a Pokémon.
  */
 public final class Potion implements BattleAction {
-    private final Strength strength;
+    private final Size size;
 
     /**
-     * @param strength the strength of the potion
+     * @param size the size of the potion
      */
-    public Potion(Strength strength) {
-        this.strength = strength;
+    public Potion(Size size) {
+        this.size = size;
     }
 
     /**
@@ -24,7 +23,7 @@ public final class Potion implements BattleAction {
      */
     @Override
     public String description() {
-        return "Läkande dryck, " + strength.hp + " HP";
+        return toString();
     }
 
     /**
@@ -42,9 +41,9 @@ public final class Potion implements BattleAction {
     @Override
     public void performAction(Player player, Player opponent) {
         Pokemon pokemon = player.getPokemon();
-        pokemon.heal(strength.hp);
+        pokemon.heal(size.hpBoost);
         pokemon.removeBattleAction(this);
-        println(PRINT_PREFIX + pokemon.getName() + " drack en läkande dryck (" + strength + " HP)");
+        println(pokemon.getName() + " drack en läkande dryck (" + size.hpBoost + " HP)");
     }
 
     /**
@@ -52,19 +51,21 @@ public final class Potion implements BattleAction {
      */
     @Override
     public String toString() {
-        return "Läkande dryck, " + strength.hp + " HP";
+        return "Läkande dryck, " + size.asText + " (" + size.hpBoost + " HP)";
     }
 
     /**
-     * The different strengths a potion can have.
+     * The different sizes a potion can have.
      */
-    public enum Strength {
-        WEAK(50), MEDIUM(100), STRONG(150);
+    public enum Size {
+        SMALL("liten", 50), MEDIUM("mellan", 100), LARGE("stor", 150);
 
-        private final int hp;
+        private final String asText;
+        private final int hpBoost;
 
-        Strength(int hp) {
-            this.hp = hp;
+        Size(String asText, int hpBoost) {
+            this.asText = asText;
+            this.hpBoost = hpBoost;
         }
     }
 }

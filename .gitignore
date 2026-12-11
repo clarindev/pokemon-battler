@@ -16,5 +16,4 @@ data/
 dependency-reduced-pom.xml
 # TODO: remove later
 README.md
-.github/workflows/javadoc.yml
 # ---

@@ -1,5 +1,6 @@
 package com.clarindev.school.battler.service;
 
+import com.clarindev.school.battler.model.Pokemon;
 import com.clarindev.school.battler.model.Type;
 import com.clarindev.school.battler.model.action.Attack;
 
@@ -10,13 +11,16 @@ import java.util.Random;
 
 import static com.clarindev.school.battler.model.Pokemon.ATTACKS_MAX_AMOUNT;
 import static com.clarindev.school.battler.model.Pokemon.ATTACKS_MIN_AMOUNT;
+import static com.clarindev.school.battler.model.Pokemon.HP_MAX;
+import static com.clarindev.school.battler.model.Pokemon.HP_MIN;
+import static com.clarindev.school.battler.model.Type.TYPES;
 
 /**
- * Holds a method that returns random attacks.
+ * Holds a method that returns two Pokémon to be used by "CPU players".
  */
-public class RandomAttacksProvider {
+public class RandomCpuPokemonProvider {
     // prevent external instantiation
-    private RandomAttacksProvider() {}
+    private RandomCpuPokemonProvider() {}
 
     private static final List<Attack> ATTACKS = new ArrayList<>(List.of(
             // AI generated
@@ -80,26 +84,6 @@ public class RandomAttacksProvider {
             new Attack("Razor Leaf", Type.GRASS, 55, 95),
             new Attack("Seed Bomb", Type.GRASS, 80, 100),
             new Attack("Solar Beam", Type.GRASS, 120, 100),
-            new Attack("Aqua Jet", Type.WATER, 40, 100),
-            new Attack("Aqua Tail", Type.WATER, 90, 90),
-            new Attack("Brine", Type.WATER, 65, 100),
-            new Attack("Bubble", Type.WATER, 40, 100),
-            new Attack("Bubble Beam", Type.WATER, 65, 100),
-            new Attack("Clamp", Type.WATER, 35, 85),
-            new Attack("Dive", Type.WATER, 80, 100),
-            new Attack("Fishious Rend", Type.WATER, 85, 100),
-            new Attack("Flip Turn", Type.WATER, 60, 100),
-            new Attack("Hydro Cannon", Type.WATER, 150, 90),
-            new Attack("Hydro Pump", Type.WATER, 110, 80),
-            new Attack("Liquidation", Type.WATER, 85, 100),
-            new Attack("Muddy Water", Type.WATER, 90, 85),
-            new Attack("Origin Pulse", Type.WATER, 110, 85),
-            new Attack("Razor Shell", Type.WATER, 75, 95),
-            new Attack("Scald", Type.WATER, 80, 100),
-            new Attack("Snipe Shot", Type.WATER, 80, 100),
-            new Attack("Surf", Type.WATER, 90, 100),
-            new Attack("Water Gun", Type.WATER, 40, 100),
-            new Attack("Water Pulse", Type.WATER, 60, 100),
             new Attack("Body Slam", Type.NORMAL, 85, 100),
             new Attack("Boomburst", Type.NORMAL, 140, 100),
             new Attack("Covet", Type.NORMAL, 60, 100),
@@ -119,18 +103,49 @@ public class RandomAttacksProvider {
             new Attack("Scratch", Type.NORMAL, 40, 100),
             new Attack("Slam", Type.NORMAL, 80, 75),
             new Attack("Slash", Type.NORMAL, 70, 100),
-            new Attack("Tackle", Type.NORMAL, 40, 100)
+            new Attack("Tackle", Type.NORMAL, 40, 100),
+            new Attack("Aqua Jet", Type.WATER, 40, 100),
+            new Attack("Aqua Tail", Type.WATER, 90, 90),
+            new Attack("Brine", Type.WATER, 65, 100),
+            new Attack("Bubble", Type.WATER, 40, 100),
+            new Attack("Bubble Beam", Type.WATER, 65, 100),
+            new Attack("Clamp", Type.WATER, 35, 85),
+            new Attack("Dive", Type.WATER, 80, 100),
+            new Attack("Fishious Rend", Type.WATER, 85, 100),
+            new Attack("Flip Turn", Type.WATER, 60, 100),
+            new Attack("Hydro Cannon", Type.WATER, 150, 90),
+            new Attack("Hydro Pump", Type.WATER, 110, 80),
+            new Attack("Liquidation", Type.WATER, 85, 100),
+            new Attack("Muddy Water", Type.WATER, 90, 85),
+            new Attack("Origin Pulse", Type.WATER, 110, 85),
+            new Attack("Razor Shell", Type.WATER, 75, 95),
+            new Attack("Scald", Type.WATER, 80, 100),
+            new Attack("Snipe Shot", Type.WATER, 80, 100),
+            new Attack("Surf", Type.WATER, 90, 100),
+            new Attack("Water Gun", Type.WATER, 40, 100),
+            new Attack("Water Pulse", Type.WATER, 60, 100)
     ));
     private static final Random RANDOM = new Random();
 
     /**
-     * @return an unmodifiable list of random attacks
+     * @return an array holding two random Pokémon to be used by "CPU players"
      */
-    public static List<Attack> getRandomAttacks() {
-        int max = Math.min(ATTACKS_MAX_AMOUNT, ATTACKS.size());
-        int min = Math.min(ATTACKS_MIN_AMOUNT, max);
-        int toIndex = RANDOM.nextInt(min, max + 1);
-        Collections.shuffle(ATTACKS);
-        return List.copyOf(ATTACKS.subList(0, toIndex));
+    public static Pokemon[] getRandomPokemon() {
+        Pokemon[] pokemon = new Pokemon[2];
+        List<String> names = new ArrayList<>(List.of("Pokie", "Quakie"));
+        Collections.shuffle(names);
+        for (int i = 0; i < pokemon.length; i++) {
+            String name = names.get(i);
+            Type type = TYPES.get(RANDOM.nextInt(TYPES.size()));
+            int hp = RANDOM.nextInt((int) (HP_MAX * 0.85), HP_MAX + 1);
+            hp = Math.max(hp, HP_MIN);
+            int maxAttacks = Math.min(ATTACKS_MAX_AMOUNT, ATTACKS.size());
+            int minAttacks = Math.min(ATTACKS_MIN_AMOUNT, maxAttacks);
+            int toIndex = RANDOM.nextInt(minAttacks, maxAttacks + 1);
+            Collections.shuffle(ATTACKS);
+            List<Attack> attacks = List.copyOf(ATTACKS.subList(0, toIndex));
+            pokemon[i] = new Pokemon(name, type, hp, attacks);
+        }
+        return pokemon;
     }
 }

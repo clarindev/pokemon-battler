@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Locale;
 
 import static com.clarindev.school.battler.model.Trainer.LAST_SESSION;
+import static com.clarindev.school.battler.model.Trainer.STATS;
 import static com.clarindev.school.battler.repository.JsonFileHandler.loadTrainerStats;
 import static com.clarindev.school.battler.repository.JsonFileHandler.savePokemonCollection;
 import static com.clarindev.school.battler.service.Pause.pause;
@@ -49,7 +50,7 @@ public class Battler {
         PokemonCollection pokemonCollection = new PokemonCollection();
         String nameEncoded = HexFormat.of().formatHex(name.getBytes(StandardCharsets.UTF_8));  // temporary solution
         Path basePath = Path.of("data/trainers", nameEncoded);
-        TrainerStats stats = getTrainerStats(basePath.resolve(Trainer.STATS));
+        TrainerStats stats = getTrainerStats(basePath.resolve(STATS));
         trainer = new Trainer(name, pokemonCollection, stats, basePath);
         println();
         pause();
@@ -70,7 +71,7 @@ public class Battler {
                 println();
                 pause();
                 printlnStyled("\n" + PRINT_PREFIX + APPLICATION_NAME + " avslutas\n" +
-                    " ".repeat(PRINT_PREFIX.length()) + "orsak: okänd", RED, false, false);
+                    " ".repeat(PRINT_PREFIX.length()) + "orsak: " + e.getMessage(), RED, false, false);
                 quit();
             }
         }
@@ -123,7 +124,7 @@ public class Battler {
 
     /**
      * Returns a TrainerStats object loaded from file or one created in this method.
-     * @param filePath the path to a TrainerStats object that may or may not exist
+     * @param filePath the path to a file, that may or mat not exist, holding a TrainerStats object
      * @return a TrainerStats object
      */
     private TrainerStats getTrainerStats(Path filePath) {

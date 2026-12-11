@@ -16,14 +16,13 @@ public enum Type {
         .sorted(Comparator.comparing(Type::toString)).toList();
 
     private static final double[][] EFFECTIVENESS = {
-        /*               Defender                  */
-        /*               ELE  FIR  GRA  NOR  WAT   */
-        /* Attacker */
-        /* ELECTRIC */ { 1.0, 1.0, 1.0, 1.0, 2.0 },
-        /* FIRE     */ { 1.0, 1.0, 2.0, 1.0, 0.5 },
-        /* GRASS    */ { 1.0, 0.5, 1.0, 1.0, 2.0 },
-        /* NORMAL   */ { 1.0, 1.0, 1.0, 1.0, 1.0 },
-        /* WATER    */ { 1.0, 2.0, 0.5, 1.0, 1.0 }
+        /*                 - Defender -               */
+        /* - Attacker -  | ELE  FIR  GRA  NOR  WAT    */
+        /*   ELECTRIC */ { 1.0, 1.0, 1.0, 1.0, 2.0 },
+        /*       FIRE */ { 1.0, 1.0, 2.0, 1.0, 0.5 },
+        /*      GRASS */ { 1.0, 0.5, 1.0, 1.0, 2.0 },
+        /*     NORMAL */ { 1.0, 1.0, 1.0, 1.0, 1.0 },
+        /*      WATER */ { 1.0, 2.0, 0.5, 1.0, 1.0 }
     };
 
     /**

@@ -6,7 +6,15 @@ Last changed: 2026-11-26
 
 package com.clarindev.school.battler.ui;
 
-import module java.base;
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.math.RoundingMode;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import java.util.regex.Pattern;
 
 import static com.clarindev.school.battler.ui.TerminalPrinter.println;
 import static java.lang.IO.readln;

@@ -46,19 +46,19 @@ public class TrainerStats {
             if (pokemonRecord == null) {
                 throw new InvalidPokemonDataException("'pokemonRecord' cannot contain a null value");
             }
-            this.pokemonRecords.put(
-                pokemonRecord.name, new PokemonRecord(pokemonRecord.name, pokemonRecord.wins, pokemonRecord.loses));
-            battlesWon += pokemonRecord.wins;
-            battlesLost += pokemonRecord.loses;
+            String key = pokemonRecord.name.toLowerCase(Locale.ROOT);
+            if (this.pokemonRecords.putIfAbsent(key, pokemonRecord) == null) {
+                battlesWon += pokemonRecord.wins;
+                battlesLost += pokemonRecord.loses;
+            }
         }
         for (AttackRecord attackRecord : attackRecords) {
             if (attackRecord == null) {
                 throw new InvalidPokemonDataException("'attackRecords' cannot contain a null value");
             }
-            this.attackRecords.put(
-                /* Attack object "only" used as a key */
-                new Attack(attackRecord.name, attackRecord.type, Attack.BASE_DAMAGE_MIN, Attack.ACCURACY_MIN),
-                new AttackRecord(attackRecord.name, attackRecord.type, attackRecord.timesUsed));
+            /* Attack object "only" used as a key */
+            Attack key = new Attack(attackRecord.name, attackRecord.type, Attack.BASE_DAMAGE_MIN, Attack.ACCURACY_MIN);
+            this.attackRecords.putIfAbsent(key, attackRecord);
         }
     }
 

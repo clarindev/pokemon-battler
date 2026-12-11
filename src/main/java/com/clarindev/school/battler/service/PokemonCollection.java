@@ -15,6 +15,7 @@ import java.util.Comparator;
 import java.util.List;
 
 import static com.clarindev.school.battler.Battler.SWE_COLLATOR;
+import static com.clarindev.school.battler.model.Pokemon.printMessageFromPokemon;
 import static com.clarindev.school.battler.model.action.Attack.ACCURACY_MAX;
 import static com.clarindev.school.battler.model.action.Attack.ACCURACY_MIN;
 import static com.clarindev.school.battler.model.action.Attack.BASE_DAMAGE_MAX;
@@ -26,12 +27,9 @@ import static com.clarindev.school.battler.model.Pokemon.HP_MIN;
 import static com.clarindev.school.battler.model.Type.TYPES;
 import static com.clarindev.school.battler.service.DefaultPokemonCollectionProvider.getDefaultPokemon;
 import static com.clarindev.school.battler.service.Pause.Duration.EXTENDED;
-import static com.clarindev.school.battler.service.Pause.Duration.LONG;
-import static com.clarindev.school.battler.service.Pause.Duration.MEDIUM;
 import static com.clarindev.school.battler.service.Pause.pause;
 import static com.clarindev.school.battler.ui.TerminalPrinter.Color.*;
 import static com.clarindev.school.battler.ui.TerminalPrinter.print;
-import static com.clarindev.school.battler.ui.TerminalPrinter.printStyled;
 import static com.clarindev.school.battler.ui.TerminalPrinter.println;
 import static com.clarindev.school.battler.ui.TerminalPrinter.printlnStyled;
 import static com.clarindev.school.battler.ui.TerminalReader.EnterAllowedException;
@@ -88,7 +86,7 @@ public class PokemonCollection {
             POKEMON_COLLECTION.add(pokemon);
             POKEMON_COLLECTION.sort(Comparator.comparing(Pokemon::getName, SWE_COLLATOR));
             println();
-            printPokemonMessage(pokemon, PokemonResponseCreator.getCreatedResponse());
+            printMessageFromPokemon(pokemon, PokemonResponseCreator.getCreatedResponse(),GREEN);
             pause(EXTENDED);
         }
     }
@@ -106,7 +104,7 @@ public class PokemonCollection {
         if (previousType != newType) {
             println();
             pokemon.setType(newType);
-            printPokemonMessage(pokemon, PokemonResponseCreator.getEditedResponse());
+            printMessageFromPokemon(pokemon, PokemonResponseCreator.getEditedResponse(), GREEN);
         }
     }
 
@@ -114,7 +112,7 @@ public class PokemonCollection {
      * Changes a Pokémon's HP.
      * @param pokemon the Pokémon whose HP to change
      */
-    public void changePokemonHP(Pokemon pokemon) {
+    public void changePokemonHp(Pokemon pokemon) {
         println();
         pause();
         println("• Nuvarande max HP: " + pokemon.getMaxHp());
@@ -255,7 +253,7 @@ public class PokemonCollection {
         pause();
         if (askYesNoQuestion("Radera '" + POKEMON_COLLECTION.get(selected).getName() + "'? (j/n)")) {
             println();
-            printPokemonMessage(POKEMON_COLLECTION.get(selected), PokemonResponseCreator.getRemovedResponse());
+            printMessageFromPokemon(POKEMON_COLLECTION.get(selected), PokemonResponseCreator.getRemovedResponse(), GREEN);
             POKEMON_COLLECTION.remove(selected);
             pause(EXTENDED);
         }
@@ -278,7 +276,7 @@ public class PokemonCollection {
         println();
         Collections.shuffle(POKEMON_COLLECTION);
         for (Pokemon pokemon : POKEMON_COLLECTION) {
-            printPokemonMessage(pokemon, PokemonResponseCreator.getRemovedResponse());
+            printMessageFromPokemon(pokemon, PokemonResponseCreator.getRemovedResponse(), GREEN);
         }
         POKEMON_COLLECTION.clear();
         pause(EXTENDED);
@@ -369,16 +367,5 @@ public class PokemonCollection {
      */
     public List<Pokemon> getPokemonCollection() {
         return POKEMON_COLLECTION.stream().toList();
-    }
-
-    /**
-     * Prints a message from a Pokémon.
-     * @param pokemon the Pokémon that has something to say
-     * @param message what the Pokémon has to say
-     */
-    private void printPokemonMessage(Pokemon pokemon, String message) {
-        pause(MEDIUM, LONG);
-        printStyled(pokemon.getName() + ": ", GREEN, true, true);
-        println(message);
     }
 }
